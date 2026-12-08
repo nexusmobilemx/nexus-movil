@@ -1,5 +1,5 @@
 
-name: Deploy to Neubox
+name: Deploy Nexus Mobile
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy website via FTPS
+    name: Deploy Nexus Mobile via FTPS
     runs-on: ubuntu-latest
 
     steps:
@@ -24,7 +24,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y lftp
 
-      - name: Deploy to Neubox
+      - name: Deploy Nexus Mobile
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -35,7 +35,7 @@ jobs:
           lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "ftp://$FTP_SERVER:21" <<'LFTP'
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
-          set ssl:verify-certificate false
+          set ssl:verify-certificate true
           set net:max-retries 2
           set net:timeout 30
 
