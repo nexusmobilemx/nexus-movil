@@ -669,7 +669,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '01DICV1-MOVIL';   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
+const PANEL_VERSION = '08DICV5-MOVIL';   // 08DICV5-MOVIL (2026-12-08, a petición de César, #334 P175 A): se sincronizan con el escritorio 08DICV5 el bloque PROPUESTA VERTICAL (con la hoja comparativa de #332), la lectura de autorizaciones de #312 (folio MC, números de línea, descripción sin importes) y los tipos de correo «ERROR DE LECTURA» / «SIN CLASIFICAR» de #321/#322. Antes: 01DICV1-MOVIL —   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
 const AUTH_STORAGE_KEY = 'nexus_auth_session_movil_v1';
 const USERS_DB = {
   cesar:  { displayName:'César Balderas',    role:'admin' },
@@ -1211,10 +1211,11 @@ function correosPintar_(){
   const L = (TRM_CORREOS || []).filter(c=> c.ESTADO === 'PENDIENTE').sort((a, b)=> (trmFechaDe_(b['FECHA CORREO']) || 0) - (trmFechaDe_(a['FECHA CORREO']) || 0));
   $('crLista').innerHTML = L.length ? L.map(c=>{
     const p = trmCorreoPartes_(c), adj = trmCorreoAdjuntos_(c), id = esc(c['MESSAGE ID']);
-    const conT = !!(c.TRAMITE && trmCorreoDelTramite_(c, c.TRAMITE));   // 22NOVV1-MOVIL (#234 P6): ligado por folio / ticket / hilo / a mano, igual que el escritorio
+    const conT = !!(c.TRAMITE && (c.TIPO === 'ERROR DE LECTURA' || trmCorreoDelTramite_(c, c.TRAMITE)));   // 08DICV5-MOVIL (#334): el error de lectura se queda en su trámite, igual que el escritorio (#322)   // 22NOVV1-MOVIL (#234 P6): ligado por folio / ticket / hilo / a mano, igual que el escritorio
     return `<div class="correo"><div style="display:flex; justify-content:space-between; gap:8px;"><b>${esc(trmCorreoNombrePaso_(c.TIPO))}</b><span class="k">${esc(c['FECHA CORREO'] || '')}</span></div>
       <div class="k">${conT ? esc(c.TRAMITE) : 'sin trámite ligado'}${c.CLIENTE ? ' · ' + esc(c.CLIENTE) : ''}</div>
       <div style="font-size:13px; margin:4px 0">${esc(c.ASUNTO || '')}</div>
+      ${c.TIPO === 'ERROR DE LECTURA' ? `<div class="k"><i>${esc(String(c.DETALLE || 'No se pudo leer el correo'))}. Ábrelo en el trámite (escritorio) con «Correos del trámite».</i></div>` : ''}
       <details><summary class="k">Ver el texto${adj.length ? ' y ' + adj.length + ' adjunto(s)' : ''}</summary><div class="hist">${esc(p.nuevo || '(sin texto)')}</div>${adj.length ? `<div class="k">Adjuntos: ${esc(adj.join(', '))}</div>` : ''}</details>
       ${conT ? '' : `<div class="cr-asig"><select data-cr-asig-sel="${id}" aria-label="Trámite al que pertenece">${correosOpciones_(c)}</select><button type="button" class="btn-prim" data-cr-asig="${id}">Asignar</button></div>`}
       <div class="correo-acc">
@@ -1919,7 +1920,7 @@ function dashTabHace_(x){
   if(x.diasEnt != null && x.diasEnt > 15) return `Entregado hace ${x.diasEnt} días`;
   return x.dias ? (x.rojo ? `Detenido ${x.dias} días` : `${x.dias} día(s) sin avance`) : 'Hoy';
 }
-function trmCorreoNombrePaso_(tipo){ if(tipo === 'SIN CLASIFICAR') return 'SIN CLASIFICAR'; if(tipo === 'INFO') return 'INFORMATIVO'; return tipo === 'AUTORIZADA' ? 'AUTORIZADA' : tipo === 'ESCALADA' ? 'ESCALADA PARA AUTORIZACIÓN' : tipo === 'RENOVACION' ? 'RENOVACIÓN APLICADA' : 'FACTURADA'; }
+function trmCorreoNombrePaso_(tipo){ if(tipo === 'SIN CLASIFICAR' || tipo === 'ERROR DE LECTURA') return tipo; if(tipo === 'INFO') return 'INFORMATIVO'; return tipo === 'AUTORIZADA' ? 'AUTORIZADA' : tipo === 'ESCALADA' ? 'ESCALADA PARA AUTORIZACIÓN' : tipo === 'RENOVACION' ? 'RENOVACIÓN APLICADA' : 'FACTURADA'; }
 function trmCorreoNotaAuto_(id){
   if(!id) return '';
   const c = (typeof TRM_CORREOS !== 'undefined' ? TRM_CORREOS : []).find(y=> y['MESSAGE ID'] === id);
@@ -1973,7 +1974,10 @@ function trmAutLeer_(texto){
   // 07NOVV1 (#179): cualquier tipo de solicitud («LÍNEAS ADICIONALES», «CLIENTE NUEVO … MIGRACION», portabilidad…): «SOLICITUD … - cliente / n LÍNEAS»
   const cliente = ((asunto.match(/SOLICITUD[^-\n]*-\s*(.+?)\s*\/\s*\d+\s*L[ÍI]NEAS/i) || [])[1] || '').trim();
   const cantidad = Number((asunto.match(/\/\s*(\d+)\s*L[ÍI]NEAS/i) || [])[1]) || null;
-  const mc = ((t.match(/\beste\s+folio\s*:?\s*([A-Z]{2}\d{5,}[^\r\n]*)/i) || [])[1] || '').replace(/\s+/g, ' ').trim();
+  // 07DICV1 (2026-12-07, a petición de César, #312 P88 B): también «este folio de autorización de MC JM1149826» (el código puede venir en el
+  // renglón siguiente) y «MC JM1149826» sin la palabra folio.
+  const mc = ((t.match(/\beste\s+folio\s*:?\s*([A-Z]{2}\d{5,}[^\r\n]*)/i) || t.match(/\bfolio\b[^\r\n]{0,60}?\bMC\b\s*:?\s*([A-Z]{2}\d{5,}[^\r\n]*)/i)
+    || t.match(/\bMC\b\s*:?\s*([A-Z]{2}\d{5,}[^\r\n]*)/) || [])[1] || '').replace(/\s+/g, ' ').trim();
   // 06NOVV1 (2026-11-06, a petición de César, #174): «No existe una frase estándar, no es forzoso que diga autorización». La frase ya no se
   // exige ni se avisa (Telcel cambió a «capturar con EL SECliente»); se valida el NÚMERO DE TRÁMITE del asunto contra el trámite.
   const folioTrm = (asunto.match(/\b[NRMP]\d{6}-\d{4}\b/) || [])[0] || '';
@@ -1986,13 +1990,17 @@ function trmAutLeer_(texto){
   const SERIE_RE = /(?<!\d)(8952\d{15,16})(?!\d)|(?<!\d)(\d{15})(?!\d)|\bE-?\s?SIM\b/gi;
   const ENC_RE = /^(MARCA|MODELO|IMEI|ICCID|CUENTA|L[ÍI]NEA|LINEA|REGI[ÓO]N|EQUIPO|SERIE|SIM|#|NO\.?)$/i;
   let act = null, buf = [], regPend = '';
-  const nuevo = ()=>{ act = { imei: '', iccid: '', desc: buf.slice(-2).join(' ').replace(/\s+/g, ' ').trim(), region: regPend }; buf = []; regPend = ''; renglones.push(act); };
+  const nuevo = ()=>{ act = { imei: '', iccid: '', nums: [], desc: buf.slice(-2).join(' ').replace(/\s+/g, ' ').trim(), region: regPend }; buf = []; regPend = ''; renglones.push(act); };
   const textoCelda = s=>{
     s = s.replace(/\s+/g, ' ').trim(); if(!s) return;
     const reg = (s.match(/\bR0?([1-9])\b/i) || [])[1];
     if(reg && s.length <= 30){ if(act && (act.imei || act.iccid) && !act.region) act.region = 'R0' + reg; else regPend = 'R0' + reg; return; }   // «BES R06»
-    if(ENC_RE.test(s) || /\d{10}/.test(s) && s.replace(/\D/g, '').length >= s.length - 2) return;   // encabezado, número de línea o cuenta
-    if(s.length > 60 || /[.:,;]\s*$/.test(s) || /\b(ESTE FOLIO|SALUDOS|GRACIAS|CAPTUR|SECLIENTE|BUEN D[IÍ]A|BUENAS?|ADELANTE)\b/i.test(s)){ buf = []; return; }   // un enunciado corta la descripción
+    // 07DICV1 (#312 P91 A): los números de 10 dígitos del renglón (LINEA o CUENTA) se guardan; al ligar se usa el que sea línea del trámite.
+    if(/\d{10}/.test(s) && s.replace(/\D/g, '').length >= s.length - 2){ const n = s.replace(/\D/g, ''); if(act && !act.cerrado && n.length === 10 && (act.imei || act.iccid)) act.nums.push(n); return; }
+    if(ENC_RE.test(s)) return;   // encabezado
+    // 07DICV1 (#312 P89): importes, porcentajes, N/A y nombres de plan no son la descripción («$ 90.00 BOLSA» → «BOLSA»)
+    if(/^\$/.test(s) || /%\s*$/.test(s) || /^N\s*\/?\s*A$/i.test(s) || /^[\d.,\s]+$/.test(s) || /^TELCEL\b|\bCONTROLADO\b|\bPLAN\b/i.test(s)) return;
+    if(s.length > 60 || /[.:,;]\s*$/.test(s) || /\b(ESTE FOLIO|SALUDOS|GRACIAS|CAPTUR|SECLIENTE|BUEN D[IÍ]A|BUENAS?|ADELANTE)\b/i.test(s)){ buf = []; if(act) act.cerrado = true; return; }   // 07DICV1: después de un enunciado ya no se toman números de línea   // un enunciado corta la descripción
     buf.push(s);
   };
   t.split(/\r?\n/).forEach(l=>{
@@ -2022,8 +2030,22 @@ function trmAutAnalizarTexto_(t, texto){
   if(d.renglones.length && d.renglones.length !== lineas.length) avisos.push(`llegaron ${d.renglones.length} renglón(es) para ${lineas.length} línea(s)`);
   const enMaster = new Map(), enCancel = new Map(), canceladas = nexusFilasCanceladas_();   // 17NOVV1 (#201): canceladas aparte, sin aviso
   POS_ROWS.forEach(f=>{ if(lineas.some(x=> x.fila === f)) return; const dest = canceladas.has(f) ? enCancel : enMaster; ['IMEI', 'ICCID'].forEach(c=>{ const v = String(f[COL_IDX[c]] == null ? '' : f[COL_IDX[c]]).replace(/\D/g, ''); if(v.length >= 15) dest.set(v, f); }); });
+  /* 07DICV1 (2026-12-07, a petición de César, #312 P87 C + P91 A): antes cada renglón iba a la línea con su mismo orden (orden de FOL) y en
+     N271126-0054 el iPhone (que Telcel puso primero) cayó en una BOLSA. Ahora: 1) si el renglón trae el número de LÍNEA y es de este trámite,
+     va a esa línea (el renglón con IMEI solo a una línea que lleve equipo); 2) los renglones con IMEI que quedan, a las líneas con equipo en
+     orden de FOL; 3) los demás (BOLSA / libres), a las líneas sin equipo en orden de FOL y, si ya no hay, a cualquiera que falte. */
+  const asign = new Map(), usados = new Set();
+  const numDe = x=> String(x.fila[COL_IDX['NUMERO']] == null ? '' : x.fila[COL_IDX['NUMERO']]).replace(/\D/g, '').slice(-10);
+  const libre = (g, filtro)=> lineas.find(x=> !asign.has(x) && filtro(x));
+  d.renglones.forEach(g=>{
+    let x = null;
+    for(const n of (g.nums || [])){ x = libre(g, y=> numDe(y) === n && (!g.imei || trmSerieReq_(y).imei)); if(x) break; }
+    if(x){ asign.set(x, g); usados.add(g); }
+  });
+  d.renglones.filter(g=> !usados.has(g) && g.imei).forEach(g=>{ const x = libre(g, y=> trmSerieReq_(y).imei); if(x){ asign.set(x, g); usados.add(g); } });
+  d.renglones.filter(g=> !usados.has(g)).forEach(g=>{ const x = libre(g, y=> !trmSerieReq_(y).imei) || libre(g, ()=> true); if(x){ asign.set(x, g); usados.add(g); } });
   d.filas = lineas.map((x, i)=>{
-    const g = d.renglones[i] || null, req = trmSerieReq_(x);
+    const g = asign.get(x) || null, req = trmSerieReq_(x);
     const o = { x, g, fol: trmFolDe_(x), modelo: nexusMarcaModelo_(x.fila[COL_IDX['MARCA']], x.fila[COL_IDX['MODELO']]), errores: [], avisos: [], valores: {} };
     if(!g){ o.avisos.push('sin renglón en el correo'); return o; }
     if(g.imei){ if(!req.imei) o.errores.push(`esta línea (${req.tipo}) no lleva IMEI`); else o.valores.IMEI = g.imei; }
@@ -3272,7 +3294,21 @@ const PV_CSS_ = `
 .pv-sheet .det-p{ font-size:12px; color:#cfd9e6; margin-top:3px; line-height:1.35; }
 .pv-sheet .chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
 .pv-sheet .chip{ font-size:10.5px; border:1px solid #3f7fc0; color:#cfe3f7; border-radius:99px; padding:3px 9px; }
-.pv-sheet .tot-l{ margin-top:10px; text-align:center; font-size:11.5px; color:#9fb0c7; }`;
+.pv-sheet .tot-l{ margin-top:10px; text-align:center; font-size:11.5px; color:#9fb0c7; }
+/* 08DICV4 (#332, maqueta Maqueta_Propuesta_Comparativa_v2.html): un bloque por propuesta de la comparativa */
+.pv-sheet .pp{ margin-top:9px; border-radius:6px; background:#08111f; border:1px solid #16304a; overflow:hidden; }
+.pv-sheet .pp-top{ display:flex; justify-content:space-between; align-items:baseline; padding:7px 11px 0; }
+.pv-sheet .pp-top .n{ font-size:15px; letter-spacing:.3px; color:#fff; } .pv-sheet .pp-top .l{ font-size:9px; font-weight:800; letter-spacing:.8px; color:#1e9cff; text-transform:uppercase; }
+.pv-sheet .pp-eq{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 11px 7px; }
+.pv-sheet .pp-eq .m{ font-size:11.5px; font-weight:800; color:#fff; letter-spacing:.2px; } .pv-sheet .pp-eq .u{ font-size:12px; font-weight:800; color:#fff; white-space:nowrap; }
+.pv-sheet .pp-pl{ padding:0 11px 7px; font-size:11px; color:#cfe3f7; }
+.pv-sheet .pp-g3{ display:grid; grid-template-columns:1fr 1.25fr 1fr; border-top:1px solid #16304a; }
+.pv-sheet .pp-g3 > div{ padding:7px 11px 8px; border-left:1px solid #16304a; } .pv-sheet .pp-g3 > div:first-child{ border-left:0; background:#143a64; }
+.pv-sheet .pp-g2{ display:grid; grid-template-columns:1.6fr 1fr; border-top:1px solid #16304a; }
+.pv-sheet .pp-g2 > div{ padding:8px 11px 9px; border-left:1px solid #16304a; } .pv-sheet .pp-g2 > div:first-child{ border-left:0; }
+.pv-sheet .pp .k2{ font-size:8.5px; color:#b4cde8; text-transform:uppercase; letter-spacing:.3px; }
+.pv-sheet .pp .v3{ font-size:17px; font-weight:800; margin-top:3px; white-space:nowrap; }
+.pv-sheet .pp .v4{ font-size:22px; font-weight:800; margin-top:4px; white-space:nowrap; }`;
 function pvEsc_(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function pvM_(n){ n = Number(n); return '$' + (Number.isFinite(n) ? n : 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function pvNum_(v){ const s = String(v == null ? '' : v).replace(/[$,\s]/g, ''); if(s === '' || s === '-') return null; const n = Number(s); return Number.isFinite(n) ? n : null; }
@@ -3285,7 +3321,8 @@ function pvModelo_(lineas, cliente, fecha, logos){
     const num = String(l.NUMERO || '').replace(/\D/g, ''), nueva = String(l.TR || '').toUpperCase() === 'N' || num.length < 10;
     const gb0 = String(l['GB INCLUIDOS'] == null ? '' : l['GB INCLUIDOS']).trim();
     return { tel: nueva ? '' : num.slice(-10).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3'), modelo: String(l.MODELO || '').trim(), plan: String(l.PLAN || '').trim(),
-      gb: gb0 && !isNaN(Number(gb0)) ? gb0 + ' GB' : gb0, mod: String(l.MOD || '').trim(), pl: pvNum_(l.PL) || 0, renta: pvNum_(l.RENTA) || 0, reg, desc: Math.max(0, desc), eng, afin: afin || 0 };
+      gb: gb0 && !isNaN(Number(gb0)) ? gb0 + ' GB' : gb0, mod: String(l.MOD || '').trim(), pl: pvNum_(l.PL) || 0, renta: pvNum_(l.RENTA) || 0, reg, desc: Math.max(0, desc), eng, afin: afin || 0,
+      mens: pvNum_(l.MENS) };   // 08DICV4 (#332): mensualidad del PDF de Telcel (si no viene, A FIN / plazo)
   });
   return { cliente: String(cliente || '').trim(), fecha: String(fecha || '').trim(), lineas: L, logos: logos || {} };
 }
@@ -3330,6 +3367,43 @@ function pvHojas_(m, forzarV2){
     <div class="tot-l">${resumen} · sin montos (los precios están en la hoja 1)</div>
     ${FECHA}</div>${COND}</div>`;
   return { version: 2, hojas: [h1, h2] };
+}
+/* 08DICV4 (2026-12-08, a petición de César, #332 P165–P171): simplificada de una COMPARATIVA. Cada partida es una propuesta (todas, en su orden,
+   P166 A); sus montos son solo suyos (no se suman entre opciones). Formato de la maqueta v2: encabezado igual, recuadro «Línea y plan» una vez y
+   debajo un bloque por propuesta (modelo · precio unitario · pago inicial equipos · monto a arrendar · pago mensual arrendamiento · descuento
+   por negociación especial · % de ahorro). Si las opciones NO comparten número y plan (P169 B) se genera igual: «Línea y plan» solo lleva el
+   número (si es el mismo) y cada bloque trae su plan, renta, datos y plazo. Hasta 3 propuestas por hoja (P170 A); con más, la siguiente hoja
+   repite encabezado y «Línea y plan» con «HOJA n DE N», y la fecha, el cierre y las condiciones van solo en la última. */
+function pvHojasComparativa_(m){
+  const ls = m.lineas, n = ls.length;
+  const mismo = k=> ls.every(l=> String(l[k]) === String(ls[0][k]));
+  const mismoNum = mismo('tel') && !!ls[0].tel, mismoPlan = mismo('plan') && mismo('renta') && mismo('pl') && mismo('gb');
+  const m0 = x=> '$' + Math.round(Number(x) || 0).toLocaleString('es-MX');
+  const caben = 3, paginas = Math.max(1, Math.ceil(n / caben));
+  const cab = pag=> `<div class="s-head"><img src="${m.logos.nexus || ''}" alt="NEXUS"><img src="${m.logos.telcel || ''}" alt="Telcel Distribuidor Autorizado"></div>
+    <div class="s-body"><div class="s-tit" data-pv-tit>PROPUESTA COMERCIAL</div><div class="s-cli" data-pv-cli>${pvEsc_(m.cliente)}</div>${pag ? `<div class="s-pag">${pag}</div>` : ''}`;
+  const g = ls[0];
+  const linea = (mismoNum || mismoPlan) ? `<div class="box t1" style="margin-top:12px"><div class="hd"><div class="b-t">Línea y plan</div><div class="r">1 línea · ${n} ${n === 1 ? 'propuesta' : 'propuestas'}</div></div>
+      <div class="lp"><div class="lp-c bl">${pvEsc_(mismoNum ? g.tel : 'Línea nueva')}</div><div class="lp-p bw">${mismoPlan ? pvEsc_(g.plan || '—') : 'Plan según cada propuesta'}</div></div>
+      ${mismoPlan ? `<div class="grid3"><div><div class="k">Renta mensual</div><div class="v bl">${pvM_(g.renta)}</div></div><div><div class="k">Datos</div><div class="v">${pvEsc_(g.gb || '—')}</div></div><div><div class="k">Plazo</div><div class="v">${g.pl ? g.pl + ' meses' : '—'}</div></div></div>` : ''}</div>` : '';
+  const bloque = (l, i)=>{
+    const mens = l.mens != null ? l.mens : (l.pl > 0 ? l.afin / l.pl : 0), ahorro = l.reg > 0 ? (l.desc / l.reg * 100).toFixed(1) + '%' : '—';
+    const plan = mismoPlan ? '' : `<div class="pp-pl">${[mismoNum || !l.tel ? '' : l.tel, l.plan, l.renta ? pvM_(l.renta) + ' al mes' : '', l.gb, l.pl ? l.pl + ' meses' : ''].filter(Boolean).map(pvEsc_).join(' · ')}</div>`;
+    return `<div class="pp"><div class="pp-top"><span class="n">PROPUESTA ${i + 1}</span><span class="l">Modelo</span><span class="l">Precio unitario</span></div>
+      <div class="pp-eq"><span class="m">${pvEsc_(l.modelo || 'Sin equipo (solo plan)')}</span><span class="u">${pvM_(l.reg)}</span></div>${plan}
+      <div class="pp-g3"><div><div class="k2">Pago inicial equipos</div><div class="v3 bl">${pvM_(l.eng)}</div></div><div><div class="k2">Monto a arrendar</div><div class="v3 bw">${pvM_(l.afin)}</div></div><div><div class="k2">Pago mensual arrendamiento</div><div class="v3 bl">${m0(mens)}</div></div></div>
+      <div class="pp-g2"><div><div class="k2">Descuento por negociación especial</div><div class="v4 bl">${pvM_(l.desc)}</div></div><div><div class="k2">% de ahorro</div><div class="v4 bw">${ahorro}</div></div></div></div>`;
+  };
+  const FIN = `${m.fecha ? `<div class="s-fecha">Emitida el ${pvEsc_(m.fecha)}</div>` : ''}<div class="cta"><b>ESTAMOS LISTOS PARA AYUDARTE A GESTIONAR TU TRÁMITE</b><span>Para iniciar envíanos el formato oficial firmado y la CSF del mes actual.</span></div></div><div class="cond"><div class="cond-t">CONDICIONES</div>
+    <p>1. Propuesta vigente 10 días naturales desde su emisión; precios con IVA y sujetos a cambio por parte de Telcel.</p>
+    <p>2. Sujeta a validación y autorización final de Telcel y a la disponibilidad de equipos al contratar.</p>
+    <p>3. Cualquier cambio de equipos, planes o cantidades requiere una nueva propuesta.</p></div><div class="pie2">NEXUS · CONECTIVIDAD INTELIGENTE</div>`;
+  const hojas = [];
+  for(let p = 0; p < paginas; p++){
+    const ult = p === paginas - 1, parte = ls.slice(p * caben, (p + 1) * caben);
+    hojas.push(`<div class="pv-sheet">${cab(paginas > 1 ? 'HOJA ' + (p + 1) + ' DE ' + paginas : '')}${linea}${parte.map((l, k)=> bloque(l, p * caben + k)).join('')}${ult ? FIN : '</div>'}</div>`);
+  }
+  return { version: paginas > 1 ? 2 : 1, hojas, rotulos: hojas.map((h, p)=> (paginas > 1 ? 'Hoja ' + (p + 1) + ' de ' + paginas + ' · ' : '') + 'propuestas ' + (p * caben + 1) + (Math.min(n, (p + 1) * caben) > p * caben + 1 ? '–' + Math.min(n, (p + 1) * caben) : '')) };
 }
 // Ajuste de letra (ya dibujadas y visibles): «PROPUESTA COMERCIAL» al 65 % del ancho; el cliente con ese tamaño, más chico si no cabe; montos que no quepan, más chicos
 function pvAjustar_(cont){
