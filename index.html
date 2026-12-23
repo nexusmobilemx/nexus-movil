@@ -672,7 +672,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '16DICV6-MOVIL';   // 16DICV6-MOVIL (2026-12-16, a petición de César): #406 el trámite que solo espera el pago de comisión (paso COMPLETADO) se ve en verde, igual que el escritorio · #398 H17 factura de otro trámite: se pregunta antes de moverla   // 16DICV3-MOVIL (2026-12-16, a petición de César, #401): al tocar un buscador con un filtro puesto (Dashboard, Clientes, Trámites, Adendum Resumen) se selecciona todo y lo primero que se escribe o pega empieza una búsqueda nueva y quita el cliente activo. Antes: 15DICV3-MOVIL — 15DICV3-MOVIL (2026-12-15, a petición de César): #396 pasos sin los previos igual que el escritorio (nota automática), #397 ORIGEN = MÓVIL, avisos del servidor y N1 (hora de los correos de un dígito). Antes: 10DICV2-MOVIL — 10DICV2-MOVIL (2026-12-10, a petición de César, #356): meses restantes del Adendum calculados igual que escritorio (FIN con año de 2 dígitos, respaldo de Master). Antes: 10DICV1-MOVIL — 10DICV1-MOVIL (2026-12-10, a petición de César, #350): X para borrar la búsqueda en todos los cuadros de búsqueda (igual que ESC). Antes: 08DICV6-MOVIL — 08DICV6-MOVIL (2026-12-08, a petición de César, #337 P180 B): bloque PROPUESTA VERTICAL del escritorio 08DICV6: imágenes de 1080 × 1920 y sin CONDICIONES. Antes: 08DICV5-MOVIL —   // 08DICV5-MOVIL (2026-12-08, a petición de César, #334 P175 A): se sincronizan con el escritorio 08DICV5 el bloque PROPUESTA VERTICAL (con la hoja comparativa de #332), la lectura de autorizaciones de #312 (folio MC, números de línea, descripción sin importes) y los tipos de correo «ERROR DE LECTURA» / «SIN CLASIFICAR» de #321/#322. Antes: 01DICV1-MOVIL —   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
+const PANEL_VERSION = '23DICV2-MOVIL';   // 23DICV2-MOVIL (2026-12-23, a petición de César): #458 correos de Telcel duplicados se marcan una sola vez · #459 segunda AUTORIZADA / ESCALADA a REVISADO y facturas por partes (FACTURADA se marca al completarse) · #460 pago mensual con arrendamiento desde las partidas · #461 PRECIO DISTRIBUIDOR solo para el administrador
+// Antes: PANEL_VERSION = '16DICV6-MOVIL';   // 16DICV6-MOVIL (2026-12-16, a petición de César): #406 el trámite que solo espera el pago de comisión (paso COMPLETADO) se ve en verde, igual que el escritorio · #398 H17 factura de otro trámite: se pregunta antes de moverla   // 16DICV3-MOVIL (2026-12-16, a petición de César, #401): al tocar un buscador con un filtro puesto (Dashboard, Clientes, Trámites, Adendum Resumen) se selecciona todo y lo primero que se escribe o pega empieza una búsqueda nueva y quita el cliente activo. Antes: 15DICV3-MOVIL — 15DICV3-MOVIL (2026-12-15, a petición de César): #396 pasos sin los previos igual que el escritorio (nota automática), #397 ORIGEN = MÓVIL, avisos del servidor y N1 (hora de los correos de un dígito). Antes: 10DICV2-MOVIL — 10DICV2-MOVIL (2026-12-10, a petición de César, #356): meses restantes del Adendum calculados igual que escritorio (FIN con año de 2 dígitos, respaldo de Master). Antes: 10DICV1-MOVIL — 10DICV1-MOVIL (2026-12-10, a petición de César, #350): X para borrar la búsqueda en todos los cuadros de búsqueda (igual que ESC). Antes: 08DICV6-MOVIL — 08DICV6-MOVIL (2026-12-08, a petición de César, #337 P180 B): bloque PROPUESTA VERTICAL del escritorio 08DICV6: imágenes de 1080 × 1920 y sin CONDICIONES. Antes: 08DICV5-MOVIL —   // 08DICV5-MOVIL (2026-12-08, a petición de César, #334 P175 A): se sincronizan con el escritorio 08DICV5 el bloque PROPUESTA VERTICAL (con la hoja comparativa de #332), la lectura de autorizaciones de #312 (folio MC, números de línea, descripción sin importes) y los tipos de correo «ERROR DE LECTURA» / «SIN CLASIFICAR» de #321/#322. Antes: 01DICV1-MOVIL —   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
 const AUTH_STORAGE_KEY = 'nexus_auth_session_movil_v1';
 const USERS_DB = {
   cesar:  { displayName:'César Balderas',    role:'admin' },
@@ -776,7 +777,7 @@ const FUENTES = {
   adRes:    { url:'getAdendumResumenData', tomar: d=> d.rows || [] },
   adDet:    { url:'getAdendumDetalleData', tomar: d=> d.rows || [] },
   pak:      { url:'getPreciosAKData', tomar: d=> d.rows || [] },
-  exist:    { url:'getExistenciasCD01Data', tomar: d=> d.rows || [] },
+  exist:    { url:'getExistenciasCD01Data', tomar: d=> esLucero_() ? existSinDat_(d.rows || []) : d.rows || [] },   // 23DICV2 (#461)
   run:      { url:'getInventarioRunning', tomar: d=> d.rows || [] },   // 13OCTV1-MOVIL (#51)
   cot:      { url:'getCotizacionesData', tomar: d=> (d.rows || []).filter(c=> /^C\d{6}-\d{4}$/.test(String(c['FOLIO COTIZACIÓN'] || '').trim())) },
   trm:      { url:'getTramitesData', tomar: d=>{ DATA.act = d.activaciones || []; cacheSet('act', DATA.act); return d.rows || []; } },
@@ -785,9 +786,17 @@ const FUENTES = {
 };
 const ALCARGAR = {};   // clave -> [funciones a llamar al llegar datos]
 function alCargar_(clave, fn){ (ALCARGAR[clave] = ALCARGAR[clave] || []).push(fn); }
+// 23DICV2 (2026-12-23, a petición de César, #461): Lucero no guarda PRECIO DISTRIBUIDOR en el teléfono. Apps Script ya no lo manda; esto
+// limpia además la copia que ya estaba guardada (también sin señal).
+function existSinDat_(rows){ return rows.map(r=>{ const o = Object.assign({}, r); delete o['PRECIO DISTRIBUIDOR']; return o; }); }
+async function existLimpiarCopia_(){
+  const c = await cacheGet('exist');
+  if(c && c.some(r=> 'PRECIO DISTRIBUIDOR' in r)) await cacheSet('exist', existSinDat_(c));
+}
 async function cargar(clave, forzar){
   const f = FUENTES[clave];
   if(CARGADO[clave] === 'ok' && !forzar) return DATA[clave];
+  if(clave === 'exist' && esLucero_()) await existLimpiarCopia_();
   if(!CARGADO[clave]){
     const c = await cacheGet(clave);
     if(c && !CARGADO[clave]){ DATA[clave] = c; if(clave === 'trm'){ const a = await cacheGet('act'); if(a) DATA.act = a; } CARGADO[clave] = 'cache'; (ALCARGAR[clave] || []).forEach(fn=> fn('cache')); }
@@ -1239,6 +1248,7 @@ function correosPintar_(){
     return `<div class="correo"><div style="display:flex; justify-content:space-between; gap:8px;"><b>${esc(trmCorreoNombrePaso_(c.TIPO))}</b><span class="k">${esc(c['FECHA CORREO'] || '')}</span></div>
       <div class="k">${conT ? esc(c.TRAMITE) : 'sin trámite ligado'}${c.CLIENTE ? ' · ' + esc(c.CLIENTE) : ''}</div>
       <div style="font-size:13px; margin:4px 0">${esc(c.ASUNTO || '')}</div>
+      ${(m=> c.TIPO !== 'ERROR DE LECTURA' && m ? `<div class="k"><i>No se aplicó solo: ${esc(m)}</i></div>` : '')(String(c['MOTIVO PANEL'] || '').replace(/\s*\[rev [0-9a-z]+\]\s*$/, '').trim())}
       ${c.TIPO === 'ERROR DE LECTURA' ? `<div class="k"><i>${esc(String(c.DETALLE || 'No se pudo leer el correo'))}. Ábrelo en el trámite (escritorio) con «Correos del trámite».</i></div>` : ''}
       <details><summary class="k">Ver el texto${adj.length ? ' y ' + adj.length + ' adjunto(s)' : ''}</summary><div class="hist">${esc(p.nuevo || '(sin texto)')}</div>${adj.length ? `<div class="k">Adjuntos: ${esc(adj.join(', '))}</div>` : ''}</details>
       ${conT ? '' : `<div class="cr-asig"><select data-cr-asig-sel="${id}" aria-label="Trámite al que pertenece">${correosOpciones_(c)}</select><button type="button" class="btn-prim" data-cr-asig="${id}">Asignar</button></div>`}
@@ -1249,10 +1259,11 @@ function correosPintar_(){
 }
 /* 22NOVV1-MOVIL (2026-11-22, a petición de César, #234; P3 sí, P4 A, P5 en todo): el correo cuyo paso ya está marcado (o uno posterior) pasa
    solo a REVISADO con la misma regla del escritorio (trmCorreoSuperado_, en las REGLAS DE PASOS) y sale de «por revisar». */
+const CORREO_REV_ENVIADOS_ = new Set();   // 23DICV2-MOVIL (2026-12-23, a petición de César, #458): ya mandados a REVISADO en esta sesión (se reintenta solo si falló)
 function correosSuperadosRevisar_(){
   const L = (TRM_CORREOS || []).filter(c=>{ try{ return trmCorreoSuperado_(c); }catch(e){ return false; } });
-  L.forEach(c=>{ c.ESTADO = 'REVISADO'; let comp = false; try{ comp = trmTramiteCompleto_((TRAMITES_DATA || []).find(x=> x['FOLIO TRAMITE'] === c.TRAMITE)); }catch(e){}   // 24NOVV1-MOVIL (#259)
-    post_({ action:'marcarCorreoTelcel', messageId: c['MESSAGE ID'], estado: 'REVISADO', tramite: c.TRAMITE, usuario: usuarioNombre_() + (comp ? ' · solo: trámite completo' : ' · solo: paso ya marcado') }).catch(err=> console.warn('correo superado', err)); });
+  L.forEach(c=>{ const id = c['MESSAGE ID']; c.ESTADO = 'REVISADO'; if(CORREO_REV_ENVIADOS_.has(id)) return; CORREO_REV_ENVIADOS_.add(id); let comp = false; try{ comp = trmTramiteCompleto_((TRAMITES_DATA || []).find(x=> x['FOLIO TRAMITE'] === c.TRAMITE)); }catch(e){}   // 24NOVV1-MOVIL (#259)
+    post_({ action:'marcarCorreoTelcel', messageId: c['MESSAGE ID'], estado: 'REVISADO', tramite: c.TRAMITE, usuario: usuarioNombre_() + (comp ? ' · solo: trámite completo' : ' · solo: paso ya marcado') }).catch(err=>{ CORREO_REV_ENVIADOS_.delete(id); console.warn('correo superado', err); }); });
   return L.length;
 }
 /* 22NOVV1-MOVIL (#234, P6): «siempre se deberán ligar por folio del trámite en escritorio y móvil; móvil y escritorio deberán trabajar como uno
@@ -1305,13 +1316,16 @@ async function correoAceptarRenFact_(c, t){
     correosPintar_(); return;
   }
   // FACTURA
-  const cand = ['n.fact', 'r.fact'].map(pid=> P.lista.find(y=> y.p.id === pid)).filter(y=> y && !y.hecho);
-  if(!cand.length){ notificar('FACTURADA ya está marcada en ' + folio + '.', 'aviso'); return; }
+  // 23DICV2-MOVIL (2026-12-23, a petición de César, #459): se comparan juntas las facturas guardadas y las del correo. Si faltan otras, se guardan y el
+  // paso dice qué falta; con la última se marca FACTURADA; si ya estaba marcada, la nueva solo se agrega (igual que el escritorio).
+  const pf = ['n.fact', 'r.fact'].map(pid=> P.lista.find(y=> y.p.id === pid)).filter(Boolean), pendF = pf.filter(y=> !y.hecho), cand = pendF.length ? pendF : pf;
+  if(!cand.length){ notificar('El trámite ' + folio + ' no tiene el paso FACTURADA.', 'aviso'); return; }
   let x = cand[0];
   if(cand.length > 1){ const n = confirm('Trámite con Nuevas y Renovación.\n\nAceptar = la factura es de NUEVAS\nCancelar = es de RENOVACIÓN'); x = cand.find(y=> y.tipo === (n ? 'N' : 'R')) || x; }
   notificar('Leyendo las facturas del correo…', 'aviso');
-  let facturas = [];
+  let facturas = [], guardadas = [];
   try{
+    if(!P.masivo) guardadas = await facGuardadas_(t, x.tipo);
     const rp = await post_({ action:'descargarPdfsCorreoTelcel', messageId: id });
     for(const a of (rp.archivos || [])){
       const bin = atob(a.base64), bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1320,22 +1334,30 @@ async function correoAceptarRenFact_(c, t){
     }
   }catch(err){ notificar('No se pudieron leer las facturas: ' + err.message, 'error'); return; }
   if(!facturas.length){ notificar('El correo no trae facturas en PDF que se puedan leer.', 'error'); return; }
-  const cmp = facComparar_(t, x.tipo, facturas);
-  const malos = cmp.filas.filter(y=> !y.ok).map(y=> `${y.tipo}: ${y.nota}${y.iccid ? '' : ' (dif. ' + y.dif + ')'}`).concat(cmp.avisos);
+  const jun = facJuntar_(guardadas, facturas), est = facEstado_(t, x.tipo, jun.todas), cmp = P.masivo ? facComparar_(t, x.tipo, facturas) : est.cmp;
+  if(!jun.nuevas.length && (x.hecho || !est.completa)){
+    if(confirm(`Las facturas de este correo ya están guardadas en ${folio}${est.faltan.length && !x.hecho ? ' (' + est.texto + ')' : ''}. ¿Marcar el correo como revisado?`)){ try{ await correoEstado_(id, 'REVISADO', folio); c.ESTADO = 'REVISADO'; notificar('Marcado como revisado.', 'ok'); }catch(err){ notificar('No se pudo guardar: ' + err.message, 'error'); } }
+    correosPintar_(); return;
+  }
+  const malos = !P.masivo && est.revisar.length ? est.revisar.concat(est.faltan.map(y=> 'falta ' + y)) : cmp.filas.filter(y=> !y.ok).map(y=> `${y.tipo}: ${y.nota}${y.iccid ? '' : ' (dif. ' + y.dif + ')'}`).concat(cmp.avisos);
+  const parcial = !P.masivo && !x.hecho && !est.revisar.length && est.faltan.length ? est.texto : '', agregar = !P.masivo && x.hecho;
   const mon = v=> '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fe = facturas.map(y=> trmFechaDe_(y['FECHA EXPEDICION'])).filter(Boolean).sort((a, b)=> b - a)[0];
+  const fe = jun.todas.map(y=> trmFechaDe_(y['FECHA EXPEDICION'])).filter(Boolean).sort((a, b)=> b - a)[0];
   const p2 = n=> String(n).padStart(2, '0');
   const fp = fe ? `${p2(fe.getDate())}/${p2(fe.getMonth() + 1)}/${fe.getFullYear()} ${p2(fe.getHours())}:${p2(fe.getMinutes())}` : fechaC;
   P = trmPasos_(t); r = trmResumen_(t); x = P.lista.find(y=> y.p.id === x.p.id);
   const faltan = trmPasosFaltan_(P, x);
-  if(!confirm(`FACTURADA en ${folio} (${x.tipo === 'R' ? 'Renovación' : 'Nuevas'})\n\n${facturas.map(y=> '• ' + (y.TIPO || '?') + ' ' + (y.DOCUMENTO || '') + ' ' + mon(y.TOTAL)).join('\n')}\n\n${cmp.todoOk ? '✔ Montos validados contra la cotización.' : '⚠ Lo facturado no cuadra:\n• ' + malos.join('\n• ')}${faltan.length ? '\n\nFaltan pasos previos: ' + faltan.join(', ') + ' (queda anotado).' : ''}\n\nFecha: ${fp}. ¿Marcar FACTURADA y guardar las facturas?`)) return;
+  if(parcial || agregar){
+    if(!confirm(`${folio} (${x.tipo === 'R' ? 'Renovación' : 'Nuevas'})\n\n${jun.nuevas.map(y=> '• ' + (y.TIPO || '?') + ' ' + (y.DOCUMENTO || '') + ' ' + mon(y.TOTAL)).join('\n')}\n\n${agregar ? 'FACTURADA ya está marcada: solo se agregan al trámite.' + (est.revisar.length ? '\n⚠ ' + est.revisar.join('\n⚠ ') : '') : 'Facturas del trámite: ' + parcial + '. FACTURADA se marca sola al completarse.'}\n\n¿Guardar?`)) return;
+  } else if(!confirm(`FACTURADA en ${folio} (${x.tipo === 'R' ? 'Renovación' : 'Nuevas'})\n\n${facturas.map(y=> '• ' + (y.TIPO || '?') + ' ' + (y.DOCUMENTO || '') + ' ' + mon(y.TOTAL)).join('\n')}\n\n${cmp.todoOk ? '✔ Montos validados contra la cotización.' : '⚠ Lo facturado no cuadra:\n• ' + malos.join('\n• ')}${faltan.length ? '\n\nFaltan pasos previos: ' + faltan.join(', ') + ' (queda anotado).' : ''}\n\nFecha: ${fp}. ¿Marcar FACTURADA y guardar las facturas?`)) return;
   const res0 = await correoEstado_(id, 'APLICANDO').catch(err=> ({ ok:false, error: err.message }));
   if(!res0 || res0.ok !== true){ notificar('Otro panel ya está aplicando este correo (o falta pegar CorreosAutomaticos.gs).', 'aviso'); return; }
   try{
-    await trmFactAplicar_(t, x.tipo, facturas, [id], fp, cmp, malos, faltan, 'aceptado en el móvil');
+    await trmFactAplicar_(t, x.tipo, jun.nuevas, [id], fp, cmp, malos, faltan, 'aceptado en el móvil', { todas: jun.todas, parcial, agregar });
     await correoEstado_(id, 'APLICADO', folio);
     c.ESTADO = 'APLICADO (' + usuarioNombre_() + ')';
-    notificar(`${folio}: FACTURADA · ${facturas.length} factura(s) guardadas${cmp.todoOk ? ' (montos validados)' : ' (con diferencias anotadas)'}.`, cmp.todoOk ? 'ok' : 'aviso');
+    if(parcial || agregar) notificar(`${folio}: ${jun.nuevas.length} factura(s) guardadas${parcial ? ' · ' + parcial : ''}.`, 'ok');
+    else notificar(`${folio}: FACTURADA · ${facturas.length} factura(s) guardadas${cmp.todoOk ? ' (montos validados)' : ' (con diferencias anotadas)'}.`, cmp.todoOk ? 'ok' : 'aviso');
   }catch(err){ await correoEstado_(id, 'PENDIENTE').catch(()=>{}); notificar('No se pudieron guardar las facturas: ' + err.message, 'error'); }
   correosPintar_();
 }
@@ -2171,15 +2193,38 @@ async function trmAutAplicar_(t, d, fechaPaso, messageId, faltan, extraNota){
   }
 }
 const DASH_TAB_CORREO_PASO_ = { AUTORIZADA: 'aut', RENOVACION: 'conf', FACTURA: 'fact', ESCALADA: 'escal' };
+/* 23DICV2 (2026-12-23, a petición de César, #459, P437 A: «si cambia IMEI se pone por revisar»): series del correo de AUTORIZADA que no son las de
+   Master en las líneas de ese checklist. Compara solo dígitos (el ICCID por sus primeros 19; la eSIM no cuenta). '' = no cambia nada. */
+function trmCorreoSeriesCambian_(c, t, tipo){
+  if(!t || String(c.TIPO || '').trim().toUpperCase() !== 'AUTORIZADA') return '';
+  let G; try{ G = trmAutLeer_(trmCorreoPartes_(c).nuevo || c.DETALLE || '').renglones || []; }catch(e){ return ''; }
+  const dig = (v, col)=>{ const s = String(v == null ? '' : v).replace(/\D/g, ''); return col === 'IMEI' ? (s.length === 15 ? s : '') : (/^8952\d{15,16}$/.test(s) ? s.slice(0, 19) : ''); };
+  const L = trmLineasDe_(trmResumen_(t), tipo), cambios = [];
+  ['IMEI', 'ICCID'].forEach(col=>{
+    const master = [...new Set(L.map(x=> dig(x.fila[COL_IDX[col]], col)).filter(Boolean))], correo = [...new Set(G.map(g=> dig(g[col.toLowerCase()], col)).filter(Boolean))];
+    const otros = correo.filter(v=> !master.includes(v)), quedan = master.filter(v=> !correo.includes(v));
+    if(otros.length) cambios.push(`${col} ${otros.slice(0, 3).join(', ')}${otros.length > 3 ? '…' : ''} (en Master: ${quedan.slice(0, 3).join(', ') || 'sin capturar'}${quedan.length > 3 ? '…' : ''})`);
+  });
+  return cambios.length ? 'trae otras series: ' + cambios.join(' · ') : '';
+}
 function dashTabCorreoCuenta_(c, P){
   const base = DASH_TAB_CORREO_PASO_[String(c.TIPO || '').trim().toUpperCase()]; if(!base) return true;
+  /* 23DICV2 (2026-12-23, a petición de César, #459, P435 A y P437 A): un segundo correo de AUTORIZADA o ESCALADA con su paso ya marcado (o en NO
+     APLICA) en la lista que le toca no cuenta, aunque sea posterior a la marca, salvo que traiga otras series. RENOVACIÓN sigue con #212. */
+  const tp = String(c.TIPO || '').trim().toUpperCase();
+  if(tp === 'AUTORIZADA' || tp === 'ESCALADA'){
+    const lista = tp === 'ESCALADA' || /RENOVACI/i.test(String(c.ASUNTO || '')) ? 'R' : 'N', L = P.lista.filter(y=> y.p.base === base && y.tipo === lista);
+    if(!L.length || L.some(y=> !y.hecho && !y.na)) return true;
+    return !!trmCorreoSeriesCambian_(c, (TRAMITES_DATA || []).find(x=> x['FOLIO TRAMITE'] === c.TRAMITE), lista);
+  }
   const pasos = P.lista.filter(y=> y.p.base === base); if(!pasos.length) return true;
   if(pasos.some(y=> !y.hecho && !y.na)) return true;   // su paso sigue pendiente en alguna lista
   const dia = d=> d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() : null;
   const marcas = pasos.map(y=> dia(trmFechaDe_(y.fecha))).filter(v=> v != null);
   const fC = dia(trmFechaDe_(c['FECHA CORREO']));
   if(!marcas.length || fC == null) return true;   // sin fechas para comparar: cuenta como antes
-  return fC > Math.max(...marcas);
+  // #459: la factura que llega el MISMO día de la marca todavía cuenta: se agrega a las del trámite o, si ya estaba guardada, pasa a REVISADO
+  return tp === 'FACTURA' ? fC >= Math.max(...marcas) : fC > Math.max(...marcas);
 }
 function trmTramiteCompleto_(t, P){
   if(!t) return false;
@@ -2187,7 +2232,7 @@ function trmTramiteCompleto_(t, P){
   if(/^(COMPLETAD|CANCELAD)/i.test(String(est || '').trim())) return true;
   try{ P = P || trmPasos_(t); }catch(e){ return false; }
   const L = (P.lista || []).filter(y=> y.p && y.p.base !== 'compl');
-  return L.length > 0 && L.every(y=> y.hecho || y.na);
+  return L.length > 0 && L.every(y=> y.hecho || y.na || y.tardio);
 }
 function trmCorreoSuperado_(c){
   if(!c || !['PENDIENTE', 'SIN TICKET'].includes(c.ESTADO) || !c.TRAMITE || !trmCorreoDelTramite_(c, c.TRAMITE)) return false;
@@ -2198,8 +2243,11 @@ function trmCorreoSuperado_(c){
   let P; try{ P = trmPasos_(t); }catch(e){ return false; }
   if(!P.lista.some(y=> y.p.base === base)) return false;
   if(!dashTabCorreoCuenta_(c, P)) return true;
+  /* 23DICV2 (2026-12-23, a petición de César, #459, P439 A): con FACTURADA pendiente, un correo de factura nunca se da por superado aunque ya haya
+     pasos posteriores marcados (CONTRATOS va en paralelo): si no, la segunda factura se iba a REVISADO sin guardarse y el paso nunca se completaba. */
+  if(tp === 'FACTURA') return false;
   const deRen = tp === 'RENOVACION' || tp === 'ESCALADA' || (tp === 'AUTORIZADA' && /RENOVACI/i.test(String(c.ASUNTO || '')));
-  const deTipo = y=> tp === 'FACTURA' ? true : deRen ? y.tipo === 'R' : y.tipo !== 'R';
+  const deTipo = y=> deRen ? y.tipo === 'R' : y.tipo !== 'R';
   const pend = [];
   (P.listas || [{ lista: P.lista }]).forEach(l=> l.lista.forEach((y, i)=>{ if(y.p.base === base && !y.hecho && !y.na && deTipo(y)) pend.push(l.lista.slice(i + 1).some(z=> z.hecho && !z.na)); }));
   return pend.length > 0 && pend.every(Boolean);
@@ -2446,9 +2494,9 @@ function facComparar_(t, tipo, facturas, sinChip){   // 28OCTV1 (#128): sinChip 
   // Chip: ICCID facturados contra las líneas (sin eSIM)
   const iccidLineas = new Set(lineas.map(x=> String(x.fila[COL_IDX['ICCID']] || '').replace(/\D/g, '')).filter(v=> /^8952\d{15,16}$/.test(v)));
   const iccidFact = new Set(facturas.filter(f=> f.TIPO === 'CHIP').flatMap(f=> f.ICCID || []));
-  if(!sinChip && (iccidLineas.size || iccidFact.size)){
-    const faltan = [...iccidLineas].filter(v=> !iccidFact.has(v)), sobran = [...iccidFact].filter(v=> !iccidLineas.has(v));
-    filas.push({ tipo: 'CHIP', esperado: iccidLineas.size, facturado: iccidFact.size, dif: iccidFact.size - iccidLineas.size, ok: !faltan.length && !sobran.length && iccidFact.size > 0, n: facturas.filter(f=> f.TIPO === 'CHIP').length, iccid: true,
+  if(!sinChip && ((tipo !== 'R' && iccidLineas.size) || iccidFact.size)){   // 23DICV2 (#459, P438): la renovación conserva su SIM; no se le exige CHIP
+    const faltan = tipo === 'R' ? [] : [...iccidLineas].filter(v=> !iccidFact.has(v)), sobran = [...iccidFact].filter(v=> !iccidLineas.has(v));
+    filas.push({ tipo: 'CHIP', esperado: iccidLineas.size, facturado: iccidFact.size, dif: iccidFact.size - iccidLineas.size, ok: !faltan.length && !sobran.length && iccidFact.size > 0, n: facturas.filter(f=> f.TIPO === 'CHIP').length, iccid: true, sobran: sobran.length,
       nota: (faltan.length ? `${faltan.length} ICCID de las líneas no vienen en la factura (${faltan.slice(0, 3).join(', ')}${faltan.length > 3 ? '…' : ''})` : '') + (sobran.length ? `${faltan.length ? ' · ' : ''}${sobran.length} ICCID de la factura no son del trámite` : '') || 'los ICCID coinciden' });
   }
   const cli = trmSolCliente_(t), rfc = cli ? String(cfFieldValue(cli, 'RFC') || '').trim().toUpperCase() : '';
@@ -2458,27 +2506,82 @@ function facComparar_(t, tipo, facturas, sinChip){   // 28OCTV1 (#128): sinChip 
   const docs = facturas.map(f=> f.DOCUMENTO).filter(Boolean);
   docs.filter((d, i)=> docs.indexOf(d) !== i).forEach(d=> avisos.push(`la factura ${d} viene repetida`));
   facturas.forEach(f=> (f.avisos || []).forEach(a=> avisos.push(`${f.archivo}: ${a}`)));
-  return { filas, avisos, todoOk: filas.length > 0 && filas.every(x=> x.ok) && !avisos.length };
+  return { filas, avisos, equipos: conEquipo.length, todoOk: filas.length > 0 && filas.every(x=> x.ok) && !avisos.length };
 }
-async function trmFactAplicar_(t, tipo, facturas, correos, fechaPaso, c, malos, faltan, extraNota){
+function trmSimDat_(t){ return ['n.fact', 'r.fact'].some(id=>{ const rec = trmPasoRegistroDe_(t, trmPasoDef_(id)); return !!(rec && /SIM CARD DAT/i.test(rec.NOTA || '')); }) || /Facturas cargadas otra vez:[^\n]*SIM CARD DAT/i.test(String(t.HISTORIAL || '')); }
+/* 23DICV2 (2026-12-23, a petición de César, #459, P438 y P439 A): «hay ocasiones que nos mandan una factura anticipada… si llegan más facturas y se
+   agregan al trámite». Las facturas del trámite se cuentan JUNTAS: las guardadas en TRAMITES FACTURAS más las nuevas. facEstado_ dice cuáles debe
+   tener el checklist y cuáles faltan: Nuevas libres = CHIP; Nuevas con equipo = ARRENDAMIENTO, PAGO INICIAL y CHIP (sin enganche, VENTA DIRECTA en
+   lugar de PAGO INICIAL; sin CHIP si es eSIM o SIM CARD DAT); Renovación = ARRENDAMIENTO y, con enganche, PAGO INICIAL. No basta contarlas: los montos
+   deben cuadrar. revisar = lo que no se guarda solo (otro RFC, otro plazo, no leída, ICCID ajenos o un total que rebasa lo cotizado). */
+async function facGuardadas_(t, tipo){
+  const r = await fetch(APPS_SCRIPT_URL + '?action=getFacturasTramite&folioTramite=' + encodeURIComponent(t['FOLIO TRAMITE'])).then(y=> y.json());
+  if(!r || r.ok !== true) throw new Error('no se pudieron leer las facturas guardadas: ' + ((r && r.error) || 'sin respuesta'));
+  // trámite combinado: las que ya se anotaron en FACTURADA del otro checklist son de ese
+  const otra = trmPasos_(t).lista.find(y=> y.p.base === 'fact' && y.tipo !== tipo && y.hecho), nota = String((otra && otra.nota) || '');
+  return (r.facturas || []).filter(f=> !(f.DOCUMENTO && f.DOCUMENTO !== 'ALMACÉN' && nota.includes(f.DOCUMENTO))).map(f=>{
+    const n = k=> trmMontoNum_(f[k]);
+    return Object.assign({}, f, { SUBTOTAL: n('SUBTOTAL'), DESCUENTO: n('DESCUENTO'), IVA: n('IVA'), TOTAL: n('TOTAL'), BASE: Math.round((n('TOTAL') - n('IVA')) * 100) / 100,
+      PLAZO: Number(f.PLAZO) || undefined, ICCID: String(f.ICCID || '').split(/\s+/).filter(Boolean), archivo: f.ARCHIVO || '', avisos: [], guardada: true });
+  });
+}
+function facJuntar_(guardadas, nuevas){
+  const ya = new Set(guardadas.map(f=> f.DOCUMENTO).filter(Boolean)), nue = nuevas.filter(f=> !(f.DOCUMENTO && ya.has(f.DOCUMENTO)));
+  return { nuevas: nue, todas: guardadas.concat(nue) };
+}
+function facLista_(L){ return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
+function facEstado_(t, tipo, facturas, simDat){
+  const L = trmLineasDe_(trmResumen_(t), tipo), reales = facturas.filter(f=> f.TIPO !== 'SIM CARD DAT');
+  const sinChip = !!simDat || reales.length < facturas.length || trmSimDat_(t);
+  const conChip = tipo !== 'R' && !sinChip && L.some(x=>{
+    const v = String(x.fila[COL_IDX['ICCID']] == null ? '' : x.fila[COL_IDX['ICCID']]).toUpperCase();
+    return !/ESIM/.test(v.replace(/[^A-Z]/g, '')) && (/^8952\d{15,16}$/.test(v.replace(/\D/g, '')) || trmSerieReq_(x).iccid);
+  });
+  const cmp = facComparar_(t, tipo, reales, sinChip), fila = tp=> cmp.filas.find(y=> y.tipo === tp), pago = !!(fila('PAGO INICIAL') && fila('PAGO INICIAL').esperado);
+  const req = (cmp.equipos ? ['ARRENDAMIENTO', pago ? 'PAGO INICIAL' : tipo === 'R' ? '' : 'VENTA DIRECTA'] : []).concat(conChip ? ['CHIP'] : []).filter(Boolean);
+  const n = tp=> reales.filter(f=> f.TIPO === tp).length, cumple = tp=> n(tp) > 0 && (!fila(tp) || fila(tp).ok);
+  const faltan = req.filter(tp=> !cumple(tp)).map(tp=> n(tp) ? tp + ' incompleto' : tp);
+  const revisar = cmp.avisos.concat(cmp.filas.filter(y=> !y.iccid && y.n && y.dif > FAC_TOLERANCIA_).map(y=> `${y.tipo} rebasa lo cotizado`),
+    cmp.filas.filter(y=> y.iccid && y.sobran).map(y=> `${y.sobran} ICCID de la factura no son del trámite`),
+    reales.filter(f=> f.TIPO === 'OTRO').map(f=> `${f.DOCUMENTO || f.archivo}: tipo de factura que no se conoce (${f.MOTIVO || 'sin motivo'})`));
+  return { cmp, req, faltan, revisar, completa: !revisar.length && !faltan.length && reales.length > 0 && cmp.filas.length > 0 && cmp.filas.every(y=> y.ok),
+    texto: req.length ? `${req.length - faltan.length} de ${req.length}${faltan.length ? ': falta ' + facLista_(faltan) : ''}` : '' };
+}
+// El renglón del HISTORIAL lo escribe trmFactAplicar_ («FACTURADA Nuevas 1 de 3: falta CHIP y PAGO INICIAL · …»); de ahí lo lee el paso pendiente.
+function facNombreLista_(tipo){ return 'FACTURADA ' + (tipo === 'R' ? 'Renovación' : 'Nuevas'); }
+function facPendTxt_(t, tipo){
+  const L = String(t.HISTORIAL || '').match(new RegExp(facNombreLista_(tipo) + ' \\d+ de \\d+: falta [^·\\n]+', 'g'));
+  return L ? L[L.length - 1].slice(facNombreLista_(tipo).length + 1).trim() : '';
+}
+/* 23DICV2 (#459): opc.parcial = solo se guardan y se anota lo que falta, sin marcar el paso; opc.agregar = FACTURADA ya estaba, se suma la factura;
+   opc.todas = facturas del trámite (guardadas + nuevas) para la nota y FACTURA PAGADA; opc.solo = sin preguntar (la de otro trámite queda por revisar). */
+async function trmFactAplicar_(t, tipo, facturas, correos, fechaPaso, c, malos, faltan, extraNota, opc){
+  opc = opc || {};
   const r = trmResumen_(t), P = trmPasos_(t, r), x = P.lista.find(y=> y.p.id === (tipo === 'R' ? 'r.fact' : 'n.fact')); if(!x) throw new Error('el trámite no tiene el paso FACTURADA');
   const filas = facturas.map(f=> ({ TIPO: f.TIPO, MOTIVO: f.MOTIVO, DOCUMENTO: f.DOCUMENTO, 'FECHA EXPEDICION': f['FECHA EXPEDICION'], SUBTOTAL: f.SUBTOTAL, DESCUENTO: f.DESCUENTO, IVA: f.IVA, TOTAL: f.TOTAL,
     FOLIO: f.FOLIO, RFC: f.RFC, PLAZO: f.PLAZO || '', ICCID: (f.ICCID || []).join(' '), ARCHIVO: f.archivo }));
   const guardarF_ = mover=> fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'guardarFacturasTramite', folioTramite: t['FOLIO TRAMITE'], facturas: filas, usuario: trmUsuario_(), moverFacturas: !!mover }) }).then(y=> y.json());
-  let g = await guardarF_(false);
+  let g = filas.length ? await guardarF_(false) : { ok: true, nuevas: 0, reemplazadas: 0 };   // #459: ya estaban todas guardadas
   // 16DICV6-MOVIL (2026-12-16, a petición de César, #398 H17): factura que ya estaba en OTRO trámite: se pregunta antes de moverla (igual que el escritorio)
   if(g && g.ok !== true && Array.isArray(g.enOtro) && g.enOtro.length){
     const lista = g.enOtro.map(x=> `${x.documento} (en ${x.folioTramite})`).join(', ');
+    if(opc.solo) throw new Error('factura guardada en otro trámite: ' + lista);   // #459
     if(!confirm(`Estas facturas ya están guardadas en otro trámite: ${lista}.\n\n¿Las muevo a ${t['FOLIO TRAMITE']}? Queda anotado en el historial de los dos trámites.`)) throw new Error('no se guardaron: ' + lista + ' es de otro trámite');
     g = await guardarF_(true);
   }
   if(!g || g.ok !== true) throw new Error((g && g.error) || 'el servidor no guardó las facturas');
   const mon = v=> '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const nota = [correos.length ? trmCorreoNotaAuto_(correos[0]) : '', extraNota, faltan.length ? 'sin pasos previos: ' + faltan.join(', ') : '', facturas.filter(f=> f.TIPO !== 'SIM CARD DAT').map(f=> `${f.TIPO} ${f.DOCUMENTO} ${mon(f.TOTAL)}`).join(' · '), facturas[0].FOLIO ? 'FOLIO ' + facturas[0].FOLIO : '', c.todoOk ? 'montos validados' : '⚠ ' + malos.join('; ')].filter(Boolean).join(' · ');
+  const listaF = F=> F.filter(f=> f.TIPO !== 'SIM CARD DAT').map(f=> `${f.TIPO} ${f.DOCUMENTO} ${mon(f.TOTAL)}`).join(' · '), deCorreo = correos.length ? trmCorreoNotaAuto_(correos[0]) : '';
+  if(opc.parcial || opc.agregar){   // 23DICV2 (#459, P439 A)
+    await trmPasosEnviar_([{ folioTramite: t['FOLIO TRAMITE'], paso:'nota', accion:'NOTA', etiqueta: [facNombreLista_(tipo) + ' ' + (opc.parcial || 'ya marcada: se agregó otra factura'), listaF(facturas), deCorreo, extraNota].filter(Boolean).join(' · ') }]);
+    return g;
+  }
+  const todas = opc.todas || facturas, conFolio = todas.find(f=> f.FOLIO);
+  const nota = [deCorreo, extraNota, faltan.length ? 'sin pasos previos: ' + faltan.join(', ') : '', listaF(todas), conFolio ? 'FOLIO ' + conFolio.FOLIO : '', c.todoOk ? 'montos validados' : '⚠ ' + malos.join('; ')].filter(Boolean).join(' · ');
   if(!x.hecho) await trmPasosEnviar_([trmPasoItem_(t, r, P, x, fechaPaso, nota, { messageId: correos[0] || '' })]);   // 25OCTV2: + CORREO
   else await trmPasosEnviar_([{ folioTramite: t['FOLIO TRAMITE'], paso:'nota', accion:'NOTA', etiqueta: 'Facturas cargadas otra vez: ' + nota }]);
   // 21OCTV7 (#46): sin pago (líneas libres / enganche $0) FACTURA PAGADA queda en NO APLICA en automático.
-  { const motivo = trmPagoNoAplica_(r, x.tipo, facturas);
+  { const motivo = trmPagoNoAplica_(r, x.tipo, todas);
     const r2 = trmResumen_(t), P2 = trmPasos_(t, r2), xp = P2.lista.find(y=> y.p.id === (x.tipo === 'R' ? 'r.pago' : 'n.pago'));
     if(motivo && xp && !xp.hecho) await trmPasosEnviar_([trmPasoItem_(t, r2, P2, xp, fechaPaso, TRM_PAGO_NA_NOTA_ + motivo, { accion:'NO APLICA' })]); }
   return g;
@@ -2563,7 +2666,7 @@ function trmPintarDetalle_(){
       + L.lista.map(x=>{
         const sig = sigs.includes(x), cls = x.na ? 'hecho na' : x.hecho ? 'hecho' : sig ? 'sig' : '';
         const meta = x.hecho ? [x.na ? 'No aplica' : '', fecha_(x.fecha), x.usuario, x.origen ? 'del checklist anterior' : (x.p.auto && !x.rec ? 'automático' : ''), x.nota ? String(x.nota).slice(0, 90) : ''].filter(Boolean).join(' · ')
-          : (x.p.auto ? 'Se marca solo ' + String(TRM_PASO_AUTO_TXT_[x.p.base] || '').replace(/\s*\(clic[^)]*\)/g, '') : trmMovilSencillo_(t, x) ? (sig ? 'Siguiente paso' : '') : 'Se hace en el escritorio');
+          : (x.p.auto ? 'Se marca solo ' + String(TRM_PASO_AUTO_TXT_[x.p.base] || '').replace(/\s*\(clic[^)]*\)/g, '') : trmMovilSencillo_(t, x) ? (sig ? 'Siguiente paso' : '') : (x.p.base === 'fact' && facPendTxt_(t, x.tipo)) || 'Se hace en el escritorio');   // 23DICV2-MOVIL (#459): facturas que faltan
         const puedeMarcar = e !== 'CANCELADO' && !x.hecho && trmMovilSencillo_(t, x);
         const puedeDesm = e !== 'CANCELADO' && x.hecho && x.rec && trmMovilSencillo_(t, x) && !trmPasoNoDesmarcable_(t, P, x);
         return `<div class="paso ${cls}"><span class="ic">${x.na ? '–' : x.hecho ? '✓' : x.i + 1}</span><div><div class="nom">${esc(x.etiqueta)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
@@ -2903,7 +3006,7 @@ function pakCruce_(colores){
   let cd01 = 0, run = 0, dist = null, pub = null;
   colores.forEach(f=>{ cd01 += pakExist_(f); run += Number(f.__run) || 0; if(dist === null && f['PRECIO DISTRIBUIDOR'] !== '' && f['PRECIO DISTRIBUIDOR'] != null) dist = f['PRECIO DISTRIBUIDOR']; if(pub === null && f['PRECIO PÚBLICO'] !== '' && f['PRECIO PÚBLICO'] != null) pub = f['PRECIO PÚBLICO']; });
   const d = Number(dist), p = Number(pub);
-  return { cd01, run, dist, pub, margen: (!isNaN(d) && !isNaN(p) && p) ? p - d : null };
+  return { cd01, run, dist, pub, margen: (colores.some(f=> 'PRECIO DISTRIBUIDOR' in f) && !isNaN(d) && !isNaN(p) && p) ? p - d : null };   // 23DICV2 (#461): sin la columna no hay margen
 }
 function pakModelo_(marca, modelo){ const m = String(modelo || '').trim(), b = String(marca || '').trim(); if(b && m.toUpperCase().startsWith(b.toUpperCase())){ const r = m.slice(b.length).replace(/^[\s\-]+/, ''); if(r) return r; } return m; }
 function pakPintarMarcas_(){
@@ -2993,7 +3096,15 @@ function cotTipo_(lineas, resumen){
   return `${n} ${nuevas && ren ? 'mixtas' : ren ? (n === 1 ? 'renovación' : 'renovaciones') : (n === 1 ? 'nueva' : 'nuevas')}`;
 }
 // Montos: si el resumen de la cotización no los trae (0 o vacío), se suman de sus líneas (ENGANCHE y A FIN = monto a arrendar).
-function cotMonto_(c, lineas, colRes, colLinea){ const v = num_(c[colRes]); if(v) return v; if(!lineas.length) return null; return lineas.reduce((s, l)=> s + (num_(l[colLinea]) || 0), 0); }
+/* 23DICV2-MOVIL (2026-12-23, a petición de César, #460): los montos salen de las partidas (mismo cálculo que el escritorio y Apps Script); el pago mensual
+   total incluye el arrendamiento: RENTA + MENS (o A FIN ÷ plazo si MENS está vacío). Una comparativa se queda con lo de la hoja (son opciones). */
+function cotEsComp_(c){ return /^S/i.test(String(c['COMPARATIVA'] || '').trim()); }
+function cotNum460_(v){ const s = String(v == null ? '' : v).replace(/[$,\s]/g, ''); return s === '' || isNaN(Number(s)) ? 0 : Number(s); }
+function cotMensualTotal_(c, lineas){
+  if(cotEsComp_(c) || !lineas.length) return c['PAGO MENSUAL RENTAS + ARRENDAMIENTO'];
+  return Math.round(lineas.reduce((s, l)=>{ const fin = cotNum460_(l['A FIN']), pl = cotNum460_(l['PL FIN']) || cotNum460_(l.PL); return s + cotNum460_(l.RENTA) + (cotNum460_(l.MENS) || (fin > 0 && pl > 0 ? fin / pl : 0)); }, 0) * 100) / 100;
+}
+function cotMonto_(c, lineas, colRes, colLinea){ if(lineas.length && !cotEsComp_(c)) return lineas.reduce((s, l)=> s + cotNum460_(l[colLinea]), 0); const v = num_(c[colRes]); if(v) return v; if(!lineas.length) return null; return lineas.reduce((s, l)=> s + (num_(l[colLinea]) || 0), 0); }
 function cotModelos_(lineas){ const m = Array.from(new Set(lineas.map(l=> pakModelo_(l.MARCA, String(l.MODELO || '').trim())).filter(x=> x && x !== 'BOLSA'))); return m.length === 0 ? (lineas.some(l=> String(l.MODELO).trim() === 'BOLSA') ? 'Bolsa' : 'Sin equipo') : m.length === 1 ? m[0] : `${m.length} modelos`; }
 function cotMeses_(lineas){ const p = Array.from(new Set(lineas.map(l=> String(l.PL ?? '').trim()).filter(Boolean))); return p.length ? p.join('/') + ' m' : ''; }
 function cotPintar_(){
@@ -3034,7 +3145,7 @@ function cotPintarDetalle_(){
       <div><div class="k">Enganche total</div><div class="num grande">${esc(mon_(cotMonto_(c, l, 'PAGO INICIAL', 'ENGANCHE')))}</div></div>
       <div><div class="k">Monto a arrendar</div><div class="num grande">${esc(mon_(cotMonto_(c, l, 'MONTO A ARRENDAR', 'A FIN')))}</div></div>
       <div><div class="k">Renta mensual</div><div class="num grande">${esc(mon_(c['TOTAL MENSUAL RENTAS']))}</div></div>
-      <div><div class="k">Pago mensual total</div><div class="num grande" style="color:var(--cyan)">${esc(mon_(c['PAGO MENSUAL RENTAS + ARRENDAMIENTO']))}</div></div>
+      <div><div class="k">Pago mensual total</div><div class="num grande" style="color:var(--cyan)">${esc(mon_(cotMensualTotal_(c, l)))}</div></div>
     </div>
     <div class="k" style="padding:8px 14px 0">${esc(f)} · V${esc(c['VERSIÓN'] || 1)} · ${esc(fecha_(c['FECHA']))} · ${l.length || esc(c['CANTIDAD DE LÍNEAS'])} línea(s)${c['FOLIO TELCEL'] ? ' · Telcel ' + esc(c['FOLIO TELCEL']) : ''}</div>
     ${!COT_DET[f] ? '<div class="vacio-panel">Cargando líneas…</div>' : Object.values(grupos).map(g=>{ const x = g[0];
@@ -3106,7 +3217,8 @@ function showApp(userKey){
   $('loginScreen').style.display = 'none'; $('appRoot').style.display = 'flex';
   $('mUserLabel').textContent = usuarioNombre_(); $('mVersion').textContent = PANEL_VERSION;
   try{ history.replaceState({ nexus: 0 }, ''); history.pushState({ nexus: 0 }, ''); }catch(e){}
-  setTimeout(()=>{ ['clientes', 'tareas', 'adRes', 'trm', 'cot', 'tickets'].forEach(k=> cargar(k)); mostrarVista_('dashboard'); }, 0);
+  if(esLucero_()) setTimeout(()=>{ existLimpiarCopia_(); }, 0);   // 23DICV2 (#461): aunque no abra Precios AK
+  setTimeout(()=>{ ['clientes','tareas', 'adRes', 'trm', 'cot', 'tickets'].forEach(k=> cargar(k)); mostrarVista_('dashboard'); }, 0);
 }
 $('mLogoutBtn').addEventListener('click', ()=>{
   localStorage.removeItem(AUTH_STORAGE_KEY); sessionStorage.removeItem(AUTH_STORAGE_KEY);
