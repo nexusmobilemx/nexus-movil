@@ -672,7 +672,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
+const PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
+// Antes: PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
 // Antes: PANEL_VERSION = '23DICV3-MOVIL';   // 23DICV3-MOVIL (2026-12-23, a petición de César): #455 el Formato Sinergia avisa los datos que faltan o no son válidos · #456 ACTIVACIONES SEPARADAS: folios de activación por línea y comparación con el reporte · #457 columna PLAN en los datos de activación para Telcel y para el cliente
 // Antes: PANEL_VERSION = '23DICV2-MOVIL';   // 23DICV2-MOVIL (2026-12-23, a petición de César): #458 correos de Telcel duplicados se marcan una sola vez · #459 segunda AUTORIZADA / ESCALADA a REVISADO y facturas por partes (FACTURADA se marca al completarse) · #460 pago mensual con arrendamiento desde las partidas · #461 PRECIO DISTRIBUIDOR solo para el administrador
 // Antes: PANEL_VERSION = '16DICV6-MOVIL';   // 16DICV6-MOVIL (2026-12-16, a petición de César): #406 el trámite que solo espera el pago de comisión (paso COMPLETADO) se ve en verde, igual que el escritorio · #398 H17 factura de otro trámite: se pregunta antes de moverla   // 16DICV3-MOVIL (2026-12-16, a petición de César, #401): al tocar un buscador con un filtro puesto (Dashboard, Clientes, Trámites, Adendum Resumen) se selecciona todo y lo primero que se escribe o pega empieza una búsqueda nueva y quita el cliente activo. Antes: 15DICV3-MOVIL — 15DICV3-MOVIL (2026-12-15, a petición de César): #396 pasos sin los previos igual que el escritorio (nota automática), #397 ORIGEN = MÓVIL, avisos del servidor y N1 (hora de los correos de un dígito). Antes: 10DICV2-MOVIL — 10DICV2-MOVIL (2026-12-10, a petición de César, #356): meses restantes del Adendum calculados igual que escritorio (FIN con año de 2 dígitos, respaldo de Master). Antes: 10DICV1-MOVIL — 10DICV1-MOVIL (2026-12-10, a petición de César, #350): X para borrar la búsqueda en todos los cuadros de búsqueda (igual que ESC). Antes: 08DICV6-MOVIL — 08DICV6-MOVIL (2026-12-08, a petición de César, #337 P180 B): bloque PROPUESTA VERTICAL del escritorio 08DICV6: imágenes de 1080 × 1920 y sin CONDICIONES. Antes: 08DICV5-MOVIL —   // 08DICV5-MOVIL (2026-12-08, a petición de César, #334 P175 A): se sincronizan con el escritorio 08DICV5 el bloque PROPUESTA VERTICAL (con la hoja comparativa de #332), la lectura de autorizaciones de #312 (folio MC, números de línea, descripción sin importes) y los tipos de correo «ERROR DE LECTURA» / «SIN CLASIFICAR» de #321/#322. Antes: 01DICV1-MOVIL —   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
@@ -1323,7 +1324,7 @@ async function correoAceptarRenFact_(c, t){
   const pf = ['n.fact', 'r.fact'].map(pid=> P.lista.find(y=> y.p.id === pid)).filter(Boolean), pendF = pf.filter(y=> !y.hecho), cand = pendF.length ? pendF : pf;
   if(!cand.length){ notificar('El trámite ' + folio + ' no tiene el paso FACTURADA.', 'aviso'); return; }
   let x = cand[0];
-  if(cand.length > 1){ const n = confirm('Trámite con Nuevas y Renovación.\n\nAceptar = la factura es de NUEVAS\nCancelar = es de RENOVACIÓN'); x = cand.find(y=> y.tipo === (n ? 'N' : 'R')) || x; }
+  const mixto = facMixto_(t);   // 24DICV2-MOVIL (#471): ya no se pregunta de qué lista son; se comparan con las dos
   notificar('Leyendo las facturas del correo…', 'aviso');
   let facturas = [], guardadas = [];
   try{
@@ -1336,6 +1337,7 @@ async function correoAceptarRenFact_(c, t){
     }
   }catch(err){ notificar('No se pudieron leer las facturas: ' + err.message, 'error'); return; }
   if(!facturas.length){ notificar('El correo no trae facturas en PDF que se puedan leer.', 'error'); return; }
+  if(mixto){ await correoFacturaMixta_(c, t, facturas, guardadas, fechaC); return; }
   const jun = facJuntar_(guardadas, facturas), est = facEstado_(t, x.tipo, jun.todas), cmp = P.masivo ? facComparar_(t, x.tipo, facturas) : est.cmp;
   if(!jun.nuevas.length && (x.hecho || !est.completa)){
     if(confirm(`Las facturas de este correo ya están guardadas en ${folio}${est.faltan.length && !x.hecho ? ' (' + est.texto + ')' : ''}. ¿Marcar el correo como revisado?`)){ try{ await correoEstado_(id, 'REVISADO', folio); c.ESTADO = 'REVISADO'; notificar('Marcado como revisado.', 'ok'); }catch(err){ notificar('No se pudo guardar: ' + err.message, 'error'); } }
@@ -1360,6 +1362,33 @@ async function correoAceptarRenFact_(c, t){
     c.ESTADO = 'APLICADO (' + usuarioNombre_() + ')';
     if(parcial || agregar) notificar(`${folio}: ${jun.nuevas.length} factura(s) guardadas${parcial ? ' · ' + parcial : ''}.`, 'ok');
     else notificar(`${folio}: FACTURADA · ${facturas.length} factura(s) guardadas${cmp.todoOk ? ' (montos validados)' : ' (con diferencias anotadas)'}.`, cmp.todoOk ? 'ok' : 'aviso');
+  }catch(err){ await correoEstado_(id, 'PENDIENTE').catch(()=>{}); notificar('No se pudieron guardar las facturas: ' + err.message, 'error'); }
+  correosPintar_();
+}
+/* 24DICV2-MOVIL (2026-12-24, a petición de César, #471): facturas de un trámite con Nuevas y Renovación, con la misma decisión del escritorio
+   (facMixtoDecidir_): si cuadran con el trámite completo se marcan las dos FACTURADA; si cuadran con una lista, esa; si falta, se guardan y se dice qué falta. */
+async function correoFacturaMixta_(c, t, facturas, guardadas, fechaC){
+  const id = c['MESSAGE ID'], folio = t['FOLIO TRAMITE'], jun = facJuntar_(guardadas, facturas);
+  const mon = v=> '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), nom = l=> l === 'R' ? 'Renovación' : 'Nuevas';
+  let D = facMixtoDecidir_(t, jun.todas, false);
+  if(D.caso === 'duda') D = facMixtoDecidir_(t, jun.todas, false, confirm(`${folio}: los montos cuadran igual con Nuevas y con Renovación.\n\nAceptar = son de NUEVAS\nCancelar = son de RENOVACIÓN`) ? 'N' : 'R');
+  if(!jun.nuevas.length && !D.marcar.length){
+    if(confirm(`Las facturas de este correo ya están guardadas en ${folio}${D.texto ? ' (' + D.texto + ')' : ''}. ¿Marcar el correo como revisado?`)){ try{ await correoEstado_(id, 'REVISADO', folio); c.ESTADO = 'REVISADO'; notificar('Marcado como revisado.', 'ok'); }catch(err){ notificar('No se pudo guardar: ' + err.message, 'error'); } }
+    correosPintar_(); return;
+  }
+  const lista = facturas.map(y=> '• ' + (y.TIPO || '?') + ' ' + (y.DOCUMENTO || '') + ' ' + mon(y.TOTAL)).join('\n');
+  // con diferencias se marca lo que falte, como en la ventana del escritorio, pero solo si César lo acepta
+  const forzar = D.caso === 'revisar' && D.pend.length ? D.pend : null, malos = D.caso === 'revisar' ? [D.motivo] : [], marcar = forzar || D.marcar;
+  const que = marcar.length ? 'FACTURADA en ' + marcar.map(nom).join(' y ') : D.caso === 'falta' ? 'guardar las facturas sin marcar FACTURADA' : 'agregar las facturas (FACTURADA ya está marcada)';
+  const p2 = n=> String(n).padStart(2, '0'), fe = D.usadas.map(y=> trmFechaDe_(y['FECHA EXPEDICION'])).filter(Boolean).sort((a, b)=> b - a)[0];
+  const fp = fe ? `${p2(fe.getDate())}/${p2(fe.getMonth() + 1)}/${fe.getFullYear()} ${p2(fe.getHours())}:${p2(fe.getMinutes())}` : fechaC;
+  if(!confirm(`${folio} (Nuevas y Renovación)\n\n${lista}\n\n${malos.length ? '⚠ Lo facturado no cuadra: ' + malos.join('; ') : marcar.length ? '✔ Montos validados contra la cotización.' : ''}${D.texto ? '\n' + D.texto : ''}${marcar.length ? '\n\nFecha: ' + fp + '.' : ''}\n\n¿${que.charAt(0).toUpperCase() + que.slice(1)}?`)) return;
+  const res0 = await correoEstado_(id, 'APLICANDO').catch(err=> ({ ok:false, error: err.message }));
+  if(!res0 || res0.ok !== true){ notificar('Otro panel ya está aplicando este correo (o falta pegar CorreosAutomaticos.gs).', 'aviso'); return; }
+  try{
+    await facMixtoAplicar_(t, D, jun.nuevas, [id], fp, 'aceptado en el móvil', { malos, forzar });
+    await correoEstado_(id, 'APLICADO', folio); c.ESTADO = 'APLICADO (' + usuarioNombre_() + ')';
+    notificar(`${folio}: ${marcar.length ? 'FACTURADA en ' + marcar.map(nom).join(' y ') : jun.nuevas.length + ' factura(s) guardadas'}${D.texto ? ' · ' + D.texto : ''}${malos.length ? ' (con diferencias anotadas)' : ''}.`, malos.length ? 'aviso' : 'ok');
   }catch(err){ await correoEstado_(id, 'PENDIENTE').catch(()=>{}); notificar('No se pudieron guardar las facturas: ' + err.message, 'error'); }
   correosPintar_();
 }
@@ -1903,6 +1932,40 @@ function trmEstatusDePasos_(P){
 }
 function trmEstatusSimulado_(P, x, hecho){
   return trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> y === x ? Object.assign({}, y, { hecho }) : y) })) });
+}
+const TRM_ESTATUS_MASIVO_ = ['COTIZACION VALIDADA', 'CONTRATO GENERADO', 'FACTURADA', 'ACTIVADA', 'RENOVACION APLICADA', 'COMPLETADA'];
+function trmEstIdx_(t, e){ return trmEsMasivo_(t) && TRM_ESTATUS_MASIVO_.includes(e) ? TRM_ESTATUS_MASIVO_.indexOf(e) : TRM_ESTATUS.indexOf(e); }
+/* 24DICV2 (2026-12-24, a petición de César, #472, P465 A): «en planes masivos libres facturada se marca en automático porque es en $0». Libre = TODAS las líneas
+   vivas con plazo 0 (escrito; vacío no cuenta), FIN LIBRE (o sin fecha) y sin equipo ni cobros; no es el nombre del plan («TELCEL LIBRE 5» a 24 meses con
+   equipo no es libre). FACTURADA toma la fecha de CONTRATOS. Si alguien la desmarca a mano no se vuelve a marcar; si se quitó en cascada al desmarcar
+   CONTRATOS, sí. */
+const TRM_MAS_LIBRE_NOTA_ = 'AUTOMÁTICO: masivo de línea libre, $0, sin factura';
+function trmMasLibre_(t, r){
+  if(!trmEsMasivo_(t)) return false;
+  const vivas = r.lineas.filter(x=> !x.cancelada), v = (x, c)=> COL_IDX[c] == null ? '' : String(x.fila[COL_IDX[c]] == null ? '' : x.fila[COL_IDX[c]]).trim().toUpperCase();
+  return vivas.length > 0 && vivas.every(x=> x.fila && /^0+(\.0+)?$/.test(v(x, 'PL')) && ['', '-', 'NA', 'LIBRE'].includes(v(x, 'FIN')) && ['', '-', 'NA', 'LIBRE'].includes(v(x, 'MODELO'))
+    && !trmMontoNum_(v(x, 'A FIN')) && !trmMontoNum_(v(x, 'ENGANCHE')));
+}
+function trmMasLibreItem_(t, r, P, L){
+  const xc = L.lista.find(y=> y.p.base === 'contr'), xf = L.lista.find(y=> y.p.base === 'fact');
+  if(!xc || !xc.hecho || !xf || xf.hecho || !trmMasLibre_(t, r)) return null;
+  const regs = (t.pasos || []).filter(y=> y.PASO === xf.p.id), u = regs[regs.length - 1];
+  if(u && String(u.ACCION).toUpperCase() === 'DESMARCADO' && !/en cascada al desmarcar/i.test(String(u.NOTA || ''))) return null;
+  const est = trmEstatusActual_(t), en = trmEstatusSimulado_(P, xf, true);
+  return { folioTramite: t['FOLIO TRAMITE'], paso: xf.p.id, etiqueta: xf.etiqueta + (P.listas.length > 1 ? (xf.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : ''), accion:'AUTO', fechaPaso: xc.fecha || '', nota: TRM_MAS_LIBRE_NOTA_,
+    estatusNuevo: en !== est && trmEstIdx_(t, en) > trmEstIdx_(t, est) ? en : '' };
+}
+// Al marcar CONTRATOS de un masivo libre, FACTURADA va en la misma llamada.
+function trmMasLibreAgregar_(items){
+  const out = (items || []).slice();
+  (items || []).filter(i=> i && i.accion === 'MARCADO' && /^[nr]\.contr$/.test(i.paso || '')).forEach(i=>{
+    const t = TRAMITES_DATA.find(y=> y['FOLIO TRAMITE'] === i.folioTramite); if(!t || !trmEsMasivo_(t)) return;
+    const r = trmResumen_(t), P0 = trmPasos_(t, r), ls = P0.listas.map(L=> Object.assign({}, L, { lista: L.lista.map(y=> y.p.id === i.paso ? Object.assign({}, y, { hecho: true, fecha: i.fechaPaso }) : y) }));
+    const L = ls.find(q=> q.lista.some(y=> y.p.id === i.paso)); if(!L || out.some(o=> o.folioTramite === i.folioTramite && /^[nr]\.fact$/.test(o.paso || '') && o.paso[0] === i.paso[0])) return;
+    const it = trmMasLibreItem_(t, r, Object.assign({}, P0, { listas: ls, lista: ls.flatMap(q=> q.lista) }), L);
+    if(it){ Object.defineProperty(it, '_masLibre', { value: true, enumerable: false }); out.push(it); }
+  });
+  return out;
 }
 function trmPasosFaltan_(P, x){
   if(x.p.id === 'r.conf') return [];
@@ -2545,7 +2608,8 @@ async function facLeerPdf_(bytes, nombre){
   return facParsear_(lineas, nombre, todos);
 }
 function facComparar_(t, tipo, facturas, sinChip){   // 28OCTV1 (#128): sinChip = SIM CARD DAT, no se compara el chip
-  const r = trmResumen_(t), lineas = trmLineasDe_(r, tipo);
+  // 24DICV2 (2026-12-24, a petición de César, #471): tipo 'NR' = el trámite completo (Nuevas + Renovación) de un trámite mixto
+  const r = trmResumen_(t), lineas = tipo === 'NR' ? trmLineasDe_(r, 'N').concat(trmLineasDe_(r, 'R')) : trmLineasDe_(r, tipo);
   const val = (x, c)=> Number(String(x.fila[COL_IDX[c]] == null ? '' : x.fila[COL_IDX[c]]).replace(/[$,\s]/g, '')) || 0;
   const conEquipo = lineas.filter(x=>{ const m = String(x.fila[COL_IDX['MODELO']] || '').trim().toUpperCase(); return trmLineaForzosa_(x) && m && !['-', 'NA', 'LIBRE', 'BOLSA'].includes(m); });
   const suma = (tp, c)=> facturas.filter(f=> f.TIPO === tp).reduce((a, f)=> a + (Number(f[c]) || 0), 0);
@@ -2562,10 +2626,12 @@ function facComparar_(t, tipo, facturas, sinChip){   // 28OCTV1 (#128): sinChip 
     filas.push({ tipo: tp, esperado, facturado, dif, ok, n, nota: n ? (usaBase ? 'comparado sin IVA' : 'total con IVA') + ` · ${n} factura(s)` : 'falta la factura' });
   });
   // Chip: ICCID facturados contra las líneas (sin eSIM)
-  const iccidLineas = new Set(lineas.map(x=> String(x.fila[COL_IDX['ICCID']] || '').replace(/\D/g, '')).filter(v=> /^8952\d{15,16}$/.test(v)));
+  // #471: el CHIP se exige solo a Nuevas; un ICCID de una renovación con cambio de SIM no es ajeno al trámite
+  const iccidDe = L=> L.map(x=> String(x.fila[COL_IDX['ICCID']] || '').replace(/\D/g, '')).filter(v=> /^8952\d{15,16}$/.test(v));
+  const iccidLineas = new Set(iccidDe(tipo === 'R' ? lineas : trmLineasDe_(r, 'N'))), iccidTrm = new Set(tipo === 'R' ? iccidLineas : [...iccidLineas, ...iccidDe(trmLineasDe_(r, 'R'))]);
   const iccidFact = new Set(facturas.filter(f=> f.TIPO === 'CHIP').flatMap(f=> f.ICCID || []));
   if(!sinChip && ((tipo !== 'R' && iccidLineas.size) || iccidFact.size)){   // 23DICV2 (#459, P438): la renovación conserva su SIM; no se le exige CHIP
-    const faltan = tipo === 'R' ? [] : [...iccidLineas].filter(v=> !iccidFact.has(v)), sobran = [...iccidFact].filter(v=> !iccidLineas.has(v));
+    const faltan = tipo === 'R' ? [] : [...iccidLineas].filter(v=> !iccidFact.has(v)), sobran = [...iccidFact].filter(v=> !iccidTrm.has(v));
     filas.push({ tipo: 'CHIP', esperado: iccidLineas.size, facturado: iccidFact.size, dif: iccidFact.size - iccidLineas.size, ok: !faltan.length && !sobran.length && iccidFact.size > 0, n: facturas.filter(f=> f.TIPO === 'CHIP').length, iccid: true, sobran: sobran.length,
       nota: (faltan.length ? `${faltan.length} ICCID de las líneas no vienen en la factura (${faltan.slice(0, 3).join(', ')}${faltan.length > 3 ? '…' : ''})` : '') + (sobran.length ? `${faltan.length ? ' · ' : ''}${sobran.length} ICCID de la factura no son del trámite` : '') || 'los ICCID coinciden' });
   }
@@ -2587,8 +2653,8 @@ function trmSimDat_(t){ return ['n.fact', 'r.fact'].some(id=>{ const rec = trmPa
 async function facGuardadas_(t, tipo){
   const r = await fetch(APPS_SCRIPT_URL + '?action=getFacturasTramite&folioTramite=' + encodeURIComponent(t['FOLIO TRAMITE'])).then(y=> y.json());
   if(!r || r.ok !== true) throw new Error('no se pudieron leer las facturas guardadas: ' + ((r && r.error) || 'sin respuesta'));
-  // trámite combinado: las que ya se anotaron en FACTURADA del otro checklist son de ese
-  const otra = trmPasos_(t).lista.find(y=> y.p.base === 'fact' && y.tipo !== tipo && y.hecho), nota = String((otra && otra.nota) || '');
+  // trámite combinado: las que ya se anotaron en FACTURADA del otro checklist son de ese · 24DICV2 (#471): en un trámite mixto se devuelven todas
+  const otra = facMixto_(t) ? null : trmPasos_(t).lista.find(y=> y.p.base === 'fact' && y.tipo !== tipo && y.hecho), nota = String((otra && otra.nota) || '');
   return (r.facturas || []).filter(f=> !(f.DOCUMENTO && f.DOCUMENTO !== 'ALMACÉN' && nota.includes(f.DOCUMENTO))).map(f=>{
     const n = k=> trmMontoNum_(f[k]);
     return Object.assign({}, f, { SUBTOTAL: n('SUBTOTAL'), DESCUENTO: n('DESCUENTO'), IVA: n('IVA'), TOTAL: n('TOTAL'), BASE: Math.round((n('TOTAL') - n('IVA')) * 100) / 100,
@@ -2601,14 +2667,15 @@ function facJuntar_(guardadas, nuevas){
 }
 function facLista_(L){ return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
 function facEstado_(t, tipo, facturas, simDat){
-  const L = trmLineasDe_(trmResumen_(t), tipo), reales = facturas.filter(f=> f.TIPO !== 'SIM CARD DAT');
+  const L = trmLineasDe_(trmResumen_(t), tipo === 'NR' ? 'N' : tipo), reales = facturas.filter(f=> f.TIPO !== 'SIM CARD DAT');   // #471: 'NR' = trámite completo
   const sinChip = !!simDat || reales.length < facturas.length || trmSimDat_(t);
   const conChip = tipo !== 'R' && !sinChip && L.some(x=>{
     const v = String(x.fila[COL_IDX['ICCID']] == null ? '' : x.fila[COL_IDX['ICCID']]).toUpperCase();
     return !/ESIM/.test(v.replace(/[^A-Z]/g, '')) && (/^8952\d{15,16}$/.test(v.replace(/\D/g, '')) || trmSerieReq_(x).iccid);
   });
   const cmp = facComparar_(t, tipo, reales, sinChip), fila = tp=> cmp.filas.find(y=> y.tipo === tp), pago = !!(fila('PAGO INICIAL') && fila('PAGO INICIAL').esperado);
-  const req = (cmp.equipos ? ['ARRENDAMIENTO', pago ? 'PAGO INICIAL' : tipo === 'R' ? '' : 'VENTA DIRECTA'] : []).concat(conChip ? ['CHIP'] : []).filter(Boolean);
+  let req = (cmp.equipos ? ['ARRENDAMIENTO', pago ? 'PAGO INICIAL' : tipo === 'R' ? '' : 'VENTA DIRECTA'] : []).concat(conChip ? ['CHIP'] : []).filter(Boolean);
+  if(tipo === 'NR'){ const u = facEstado_(t, 'N', [], sinChip).req.concat(facEstado_(t, 'R', [], sinChip).req); req = ['ARRENDAMIENTO', 'PAGO INICIAL', 'VENTA DIRECTA', 'CHIP'].filter(tp=> u.includes(tp)); }
   const n = tp=> reales.filter(f=> f.TIPO === tp).length, cumple = tp=> n(tp) > 0 && (!fila(tp) || fila(tp).ok);
   const faltan = req.filter(tp=> !cumple(tp)).map(tp=> n(tp) ? tp + ' incompleto' : tp);
   const revisar = cmp.avisos.concat(cmp.filas.filter(y=> !y.iccid && y.n && y.dif > FAC_TOLERANCIA_).map(y=> `${y.tipo} rebasa lo cotizado`),
@@ -2617,29 +2684,133 @@ function facEstado_(t, tipo, facturas, simDat){
   return { cmp, req, faltan, revisar, completa: !revisar.length && !faltan.length && reales.length > 0 && cmp.filas.length > 0 && cmp.filas.every(y=> y.ok),
     texto: req.length ? `${req.length - faltan.length} de ${req.length}${faltan.length ? ': falta ' + facLista_(faltan) : ''}` : '' };
 }
+/* 24DICV2 (2026-12-24, a petición de César, #471, P462–P464): «el trámite es mixto y las facturas son globales y marca diferencias en cada paso». En un
+   trámite mixto (Nuevas y Renovación con líneas vivas, de empresa) se juntan TODAS las facturas (guardadas + nuevas) y se comparan en este orden:
+   1) con las dos listas juntas: si cuadra, FACTURADA en las dos; 2) con cada lista: si cuadra una sola, se marca esa y la otra dice qué falta (el CHIP y la
+   VENTA DIRECTA son solo de Nuevas); 3) si cuadra igual con las dos, se pregunta (por correo queda por revisar); 4) si falta, se guardan sin marcar; 5) si
+   rebasa el total, el RFC o el plazo no corresponden o hay ICCID ajenos, por revisar. Sustituye al reparto del #467 (facRepartir_). */
+function facMixto_(t){
+  if(!t || trmEsMasivo_(t)) return false;
+  const r = trmResumen_(t);
+  return trmLineasDe_(r, 'N').length > 0 && trmLineasDe_(r, 'R').length > 0;
+}
+// Documentos anotados en la nota de FACTURADA («ARRENDAMIENTO <documento> $<total>»).
+function facDocsNota_(x){ return Array.from(String((x && x.nota) || '').matchAll(/(?:ARRENDAMIENTO|PAGO INICIAL|CHIP|VENTA DIRECTA|OTRO) (\S+) \$/g), m=> m[1]).filter(d=> d !== 'undefined'); }
+// De qué lista son por lo que trae la factura (IMEI o número de una línea que solo está en una lista); '' = no se sabe.
+function facListaPorSerie_(t, facturas){
+  const r = trmResumen_(t), dig = v=> String(v == null ? '' : v).replace(/\D/g, '');
+  const ids = l=> new Set(trmLineasDe_(r, l).flatMap(x=> ['IMEI', 'NUMERO'].map(k=> COL_IDX[k] == null ? '' : dig(x.fila[COL_IDX[k]]))).filter(v=> v.length >= 10));
+  const iN = ids('N'), iR = ids('R'), s = facturas.flatMap(f=> f.SERIES || []).map(dig);
+  const n = s.some(v=> iN.has(v) && !iR.has(v)), q = s.some(v=> iR.has(v) && !iN.has(v));
+  return n === q ? '' : n ? 'N' : 'R';
+}
+/* Decide qué se hace con las facturas de un trámite mixto. lista = 'N' / 'R' ya elegida (cuando cuadran igual con las dos).
+   caso: 'total' / 'una' (se marca D.marcar), 'duda', 'falta' (se guardan), 'agregar' (las dos ya estaban) o 'revisar' (D.motivo). */
+function facMixtoDecidir_(t, todas, simDat, lista){
+  const P = trmPasos_(t), paso = l=> P.lista.find(y=> y.p.id === (l === 'R' ? 'r.fact' : 'n.fact')), nom = l=> l === 'R' ? 'Renovación' : 'Nuevas';
+  const deNuevas = f=> f.TIPO === 'CHIP' || f.TIPO === 'VENTA DIRECTA', suyas = (l, F)=> l === 'R' ? F.filter(f=> !deNuevas(f)) : F;
+  const ver = (l, F)=> facEstado_(t, l, suyas(l, F), simDat);
+  const cuadra = e=>{ const m = e.cmp.filas.filter(y=> !y.iccid); return e.completa || (!e.cmp.avisos.length && m.length > 0 && m.every(y=> y.ok)); };
+  const est = facEstado_(t, 'NR', todas, simDat), pend = ['N', 'R'].filter(l=> paso(l) && !paso(l).hecho);
+  const D = { est, pend, marcar: [], usadas: todas, notas: [], texto: '', motivo: '', caso: '' };
+  const falta = (l, e)=>{ if(e.faltan.length){ D.notas.push(facNombreLista_(l) + ' ' + e.texto); D.texto = [D.texto, nom(l) + ' ' + e.texto].filter(Boolean).join(' · '); } };
+  let resto = null, eR1 = null;
+  if(pend.length === 1){   // la otra lista ya está: lo que no se anotó en ella
+    const l = pend[0], docs = new Set(facDocsNota_(paso(l === 'N' ? 'R' : 'N')));
+    resto = todas.filter(f=> !docs.has(f.DOCUMENTO)); eR1 = ver(l, resto);
+    if(resto.length && resto.length < todas.length && eR1.completa){ D.caso = 'una'; D.marcar = [l]; D.usadas = suyas(l, resto); return D; }
+  }
+  if(est.completa){ D.caso = pend.length ? 'total' : 'agregar'; D.marcar = pend; return D; }
+  if(est.revisar.length){ D.caso = 'revisar'; D.motivo = est.revisar.join('; '); return D; }
+  if(!pend.length){ D.caso = 'agregar'; return D; }
+  if(pend.length === 2){
+    const eN = ver('N', todas), eR = ver('R', todas), cN = cuadra(eN), cR = cuadra(eR);
+    if(cN || cR){
+      const l = cN && cR ? (lista || facListaPorSerie_(t, todas)) : cN ? 'N' : 'R';
+      if(!l){ D.caso = 'duda'; D.motivo = 'los montos cuadran igual con Nuevas y con Renovación: no se sabe de cuál son'; return D; }
+      if(l === 'R'){ D.caso = 'una'; D.marcar = ['R']; D.usadas = suyas('R', todas); falta('N', ver('N', todas.filter(deNuevas))); return D; }
+      if(eN.completa){ D.caso = 'una'; D.marcar = ['N']; falta('R', ver('R', [])); return D; }
+      D.caso = 'falta'; falta('N', eN); falta('R', ver('R', [])); return D;
+    }
+  }
+  if(!est.faltan.length){ D.caso = 'revisar'; D.motivo = 'no se sabe qué facturas lleva este trámite'; return D; }
+  D.caso = 'falta';
+  if(eR1 && eR1.faltan.length && !eR1.revisar.length) falta(pend[0], eR1); else falta('NR', est);
+  return D;
+}
+/* Guarda las facturas una sola vez y marca lo que se decidió en UNA llamada (los dos pasos o ninguno). opc: solo (correo), simDat (renglón ALMACÉN),
+   forzar = ['N'] cuando se marca con diferencias (opc.malos). */
+async function facMixtoAplicar_(t, D, nuevas, correos, fechaPaso, extra, opc){
+  opc = opc || {};
+  const marcar = opc.forzar || D.marcar, malos = opc.malos || [];
+  const g = await facGuardarHoja_(t, nuevas.concat(opc.simDat ? [opc.simDat] : []), opc.solo), folio = t['FOLIO TRAMITE'];
+  const mon = v=> '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const listaF = F=> F.filter(f=> f.TIPO !== 'SIM CARD DAT').map(f=> `${f.TIPO} ${f.DOCUMENTO} ${mon(f.TOTAL)}`).join(' · '), deCorreo = correos.length ? trmCorreoNotaAuto_(correos[0]) : '';
+  const notaIt = txt=> ({ folioTramite: folio, paso:'nota', accion:'NOTA', etiqueta: txt });
+  if(!marcar.length){
+    const que = D.notas.length ? D.notas : [facNombreLista_('NR') + ' ya marcada: se agregó otra factura'];
+    await trmPasosEnviar_([notaIt(que.concat([listaF(nuevas), deCorreo, extra, malos.length ? '⚠ ' + malos.join('; ') : '']).filter(Boolean).join(' · '))]);
+    return g;
+  }
+  const r = trmResumen_(t); let P = trmPasos_(t, r); const items = [];
+  const conFolio = D.usadas.find(f=> f.FOLIO);
+  const nota = [deCorreo, extra, D.caso === 'total' ? 'facturas globales del trámite mixto' : '', malos.length ? '⚠ ' + malos.join('; ') : 'montos validados', listaF(D.usadas), conFolio ? 'FOLIO ' + conFolio.FOLIO : ''].filter(Boolean).join(' · ');
+  const hechoEn = (Q, x)=>{ const lst = Q.listas.map(L=> Object.assign({}, L, { lista: L.lista.map(y=> y.p.id === x.p.id ? Object.assign({}, y, { hecho: true, fecha: fechaPaso, nota }) : y) })); return Object.assign({}, Q, { listas: lst, lista: lst.flatMap(L=> L.lista) }); };
+  for(const l of marcar){
+    const x = P.lista.find(y=> y.p.id === (l === 'R' ? 'r.fact' : 'n.fact')); if(!x || x.hecho) continue;
+    items.push(trmPasoItem_(t, r, P, x, fechaPaso, nota, { messageId: correos[0] || '' }));
+    P = hechoEn(P, x);
+  }
+  if(!malos.length) D.notas.forEach(n=> items.push(notaIt(n)));
+  if(items.length) await trmPasosEnviar_(items);
+  // Sin pago inicial en una de las listas: su FACTURA PAGADA queda en NO APLICA (el pago inicial facturado es de la otra).
+  const sinPI = malos.length ? D.usadas : D.usadas.filter(f=> f.TIPO !== 'PAGO INICIAL'), na = [], r2 = trmResumen_(t); let P2 = trmPasos_(t, r2);
+  for(const l of marcar){
+    const xp = P2.lista.find(y=> y.p.id === (l === 'R' ? 'r.pago' : 'n.pago')), motivo = trmPagoNoAplica_(r2, l, sinPI);
+    if(motivo && xp && !xp.hecho){ na.push(trmPasoItem_(t, r2, P2, xp, fechaPaso, TRM_PAGO_NA_NOTA_ + motivo, { accion:'NO APLICA' })); P2 = hechoEn(P2, xp); }
+  }
+  if(na.length) await trmPasosEnviar_(na);
+  return g;
+}
+/* #471 punto 7 (P464 A): el FACTURA PAGADA de la otra lista cuando las dos FACTURADA llevan las mismas facturas (o null). */
+function trmPagoHermano_(t, P, x){
+  if(!x || x.p.base !== 'pago' || !facMixto_(t)) return null;
+  const de = (b, l)=> P.lista.find(y=> y.p.base === b && y.tipo === l), fN = de('fact', 'N'), fR = de('fact', 'R');
+  if(!fN || !fR || !fN.hecho || !fR.hecho) return null;
+  const dN = new Set(facDocsNota_(fN)); if(!facDocsNota_(fR).some(d=> dN.has(d))) return null;
+  return de('pago', x.tipo === 'N' ? 'R' : 'N') || null;
+}
 // El renglón del HISTORIAL lo escribe trmFactAplicar_ («FACTURADA Nuevas 1 de 3: falta CHIP y PAGO INICIAL · …»); de ahí lo lee el paso pendiente.
-function facNombreLista_(tipo){ return 'FACTURADA ' + (tipo === 'R' ? 'Renovación' : 'Nuevas'); }
+function facNombreLista_(tipo){ return 'FACTURADA ' + (tipo === 'NR' ? 'Nuevas y Renovación' : tipo === 'R' ? 'Renovación' : 'Nuevas'); }
 function facPendTxt_(t, tipo){
-  const L = String(t.HISTORIAL || '').match(new RegExp(facNombreLista_(tipo) + ' \\d+ de \\d+: falta [^·\\n]+', 'g'));
-  return L ? L[L.length - 1].slice(facNombreLista_(tipo).length + 1).trim() : '';
+  // #471: en un trámite mixto el aviso puede ser de las dos listas juntas
+  const L = Array.from(String(t.HISTORIAL || '').matchAll(new RegExp('(?:' + facNombreLista_('NR') + '|' + facNombreLista_(tipo) + ') (\\d+ de \\d+: falta [^·\\n]+)', 'g')));
+  return L.length ? L[L.length - 1][1].trim() : '';
+}
+// Guarda las facturas en TRAMITES FACTURAS (24DICV2, #471: aparte para usarla también en los trámites mixtos).
+async function facGuardarHoja_(t, facturas, solo){
+  const filas = facturas.map(f=> ({ TIPO: f.TIPO, MOTIVO: f.MOTIVO, DOCUMENTO: f.DOCUMENTO, 'FECHA EXPEDICION': f['FECHA EXPEDICION'], SUBTOTAL: f.SUBTOTAL, DESCUENTO: f.DESCUENTO, IVA: f.IVA, TOTAL: f.TOTAL,
+    FOLIO: f.FOLIO, RFC: f.RFC, PLAZO: f.PLAZO || '', ICCID: (f.ICCID || []).join(' '), ARCHIVO: f.archivo }));
+  const guardarF_ = mover=> fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'guardarFacturasTramite', folioTramite: t['FOLIO TRAMITE'], facturas: filas, usuario: trmUsuario_(), moverFacturas: !!mover }) }).then(y=> y.json());
+  let g = filas.length ? await guardarF_(false) : { ok: true, nuevas: 0, reemplazadas: 0 };   // #459: ya estaban todas guardadas
+  /* 16DICV6 (2026-12-16, a petición de César, #398 H17): una factura que ya estaba guardada en OTRO trámite ya no se mueve en silencio; se
+     pregunta y, al moverla, queda anotado en el historial de los dos trámites (TramitesPanel.gs). */
+  if(g && g.ok !== true && Array.isArray(g.enOtro) && g.enOtro.length){
+    const lista = g.enOtro.map(x=> `${x.documento} (en ${x.folioTramite})`).join(', ');
+    if(solo) throw new Error('factura guardada en otro trámite: ' + lista);   // #459
+    if(!confirm(`Estas facturas ya están guardadas en otro trámite: ${lista}.\n\n¿Las muevo a ${t['FOLIO TRAMITE']}? Queda anotado en el historial de los dos trámites.`))
+      throw new Error('no se guardaron: ' + lista + ' es de otro trámite');
+    g = await guardarF_(true);
+  }
+  if(!g || g.ok !== true) throw new Error((g && g.error) || 'el servidor no guardó las facturas');
+  return g;
 }
 /* 23DICV2 (#459): opc.parcial = solo se guardan y se anota lo que falta, sin marcar el paso; opc.agregar = FACTURADA ya estaba, se suma la factura;
    opc.todas = facturas del trámite (guardadas + nuevas) para la nota y FACTURA PAGADA; opc.solo = sin preguntar (la de otro trámite queda por revisar). */
 async function trmFactAplicar_(t, tipo, facturas, correos, fechaPaso, c, malos, faltan, extraNota, opc){
   opc = opc || {};
   const r = trmResumen_(t), P = trmPasos_(t, r), x = P.lista.find(y=> y.p.id === (tipo === 'R' ? 'r.fact' : 'n.fact')); if(!x) throw new Error('el trámite no tiene el paso FACTURADA');
-  const filas = facturas.map(f=> ({ TIPO: f.TIPO, MOTIVO: f.MOTIVO, DOCUMENTO: f.DOCUMENTO, 'FECHA EXPEDICION': f['FECHA EXPEDICION'], SUBTOTAL: f.SUBTOTAL, DESCUENTO: f.DESCUENTO, IVA: f.IVA, TOTAL: f.TOTAL,
-    FOLIO: f.FOLIO, RFC: f.RFC, PLAZO: f.PLAZO || '', ICCID: (f.ICCID || []).join(' '), ARCHIVO: f.archivo }));
-  const guardarF_ = mover=> fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'guardarFacturasTramite', folioTramite: t['FOLIO TRAMITE'], facturas: filas, usuario: trmUsuario_(), moverFacturas: !!mover }) }).then(y=> y.json());
-  let g = filas.length ? await guardarF_(false) : { ok: true, nuevas: 0, reemplazadas: 0 };   // #459: ya estaban todas guardadas
-  // 16DICV6-MOVIL (2026-12-16, a petición de César, #398 H17): factura que ya estaba en OTRO trámite: se pregunta antes de moverla (igual que el escritorio)
-  if(g && g.ok !== true && Array.isArray(g.enOtro) && g.enOtro.length){
-    const lista = g.enOtro.map(x=> `${x.documento} (en ${x.folioTramite})`).join(', ');
-    if(opc.solo) throw new Error('factura guardada en otro trámite: ' + lista);   // #459
-    if(!confirm(`Estas facturas ya están guardadas en otro trámite: ${lista}.\n\n¿Las muevo a ${t['FOLIO TRAMITE']}? Queda anotado en el historial de los dos trámites.`)) throw new Error('no se guardaron: ' + lista + ' es de otro trámite');
-    g = await guardarF_(true);
-  }
-  if(!g || g.ok !== true) throw new Error((g && g.error) || 'el servidor no guardó las facturas');
+  const g = await facGuardarHoja_(t, facturas, opc.solo);   // 24DICV2 (#471)
   const mon = v=> '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const listaF = F=> F.filter(f=> f.TIPO !== 'SIM CARD DAT').map(f=> `${f.TIPO} ${f.DOCUMENTO} ${mon(f.TOTAL)}`).join(' · '), deCorreo = correos.length ? trmCorreoNotaAuto_(correos[0]) : '';
   if(opc.parcial || opc.agregar){   // 23DICV2 (#459, P439 A)
@@ -2836,6 +3007,7 @@ function trmPasoAbrir_(folio, id){
   const av = $('tpAviso'); av.classList.remove('error');
   av.textContent = des ? (casc.length ? `Se desmarcarán también: ${casc.map(y=> y.etiqueta).join(', ')}.\n` : '') + (x.p.est ? 'El estatus regresa al paso anterior.' : '') + (et === 'E' ? ' Las líneas en ET = E regresan a T.' : '')
     : (TP_PEND.faltan.length ? `Faltan pasos previos: ${TP_PEND.faltan.join(', ')}. Se marca igual y queda anotado.\n` : '') + (et === 'E' ? 'Las líneas pasan a ET = E (expediente entregado) en Master.' : '');
+  { const h = !des ? trmPagoHermano_(t, P, x) : null; if(h && !h.hecho) av.textContent += `Se marca también en ${h.tipo === 'R' ? 'Renovación' : 'Nuevas'} (son las mismas facturas).`; }   // 24DICV2-MOVIL (#471 P464 A)
   $('tpFechaWrap').style.display = des ? 'none' : '';
   $('tpNaWrap').style.display = !des && x.p.na ? 'flex' : 'none'; $('tpNa').checked = false;
   const hoy = new Date(), iso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
@@ -2854,12 +3026,21 @@ $('tpOk').addEventListener('click', async ()=>{
   const nota = $('tpNota').value.replace(/\s+/g, ' ').trim();
   if((des || (pend.faltan.length && !pend.soloAviso)) && nota.length < 5){ notificar(des ? 'Escribe el motivo para desmarcar.' : 'Escribe el motivo para marcarlo sin los pasos previos.', 'aviso'); $('tpNota').focus(); return; }
   let items, item;
+  const hermano = trmPagoHermano_(t, P, x), nomL = y=> y.tipo === 'R' ? 'Renovación' : 'Nuevas'; let conHermano = false;   // 24DICV2-MOVIL (2026-12-24, a petición de César, #471 P464 A)
   if(des){
     const { cascada, bloquea } = trmPasoCascada_(P, x);
     if(bloquea.length){ notificar('No se puede desmarcar: ' + trmPasoNoDesmarcable_(t, P, x), 'aviso'); return; }
     if(cascada.length && !confirm(`Se desmarcarán también: ${cascada.map(y=> y.etiqueta).join(', ')}. ¿Continuar?`)) return;
-    const quitar = cascada.concat([x]);
+    let quitar = cascada.concat([x]);
     items = cascada.slice().reverse().map(y=> trmDesmarcarItem_(t, r, y, nota + ' · en cascada al desmarcar ' + x.etiqueta)).concat([trmDesmarcarItem_(t, r, x, nota)]);
+    if(hermano && hermano.hecho && !hermano.na){   // #471: se marcó junto con las mismas facturas
+      const ch = trmPasoCascada_(P, hermano);
+      if(ch.bloquea.length) notificar(`FACTURA PAGADA de ${nomL(hermano)} se queda marcada: ${trmPasoNoDesmarcable_(t, P, hermano)}`, 'aviso');
+      else if(confirm(`FACTURA PAGADA está marcada en Nuevas y en Renovación con las mismas facturas.${ch.cascada.length ? ` En ${nomL(hermano)} se desmarcarán también: ${ch.cascada.map(y=> y.etiqueta).join(', ')}.` : ''}\n\nAceptar = la desmarco en las dos\nCancelar = solo en ${nomL(x)}`)){
+        conHermano = true; quitar = quitar.concat(ch.cascada, [hermano]);
+        items = ch.cascada.slice().reverse().map(y=> trmDesmarcarItem_(t, r, y, nota + ' · en cascada al desmarcar ' + x.etiqueta)).concat([trmDesmarcarItem_(t, r, hermano, nota)], items);
+      }
+    }
     const est = trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> quitar.includes(y) ? Object.assign({}, y, { hecho: false }) : y) })) });
     if(quitar.some(y=> y.p.est) && est !== trmEstatusActual_(t)) items[items.length - 1].estatusNuevo = est;
     item = items[items.length - 1];
@@ -2872,13 +3053,17 @@ $('tpOk').addEventListener('click', async ()=>{
     const na = x.p.na && $('tpNa').checked;
     item = trmPasoItem_(t, r, P, x, fechaPaso, nota, { accion: na ? 'NO APLICA' : 'MARCADO' });
     items = [item];
+    if(!na && hermano && !hermano.hecho){   // #471: mismas facturas = se pagan juntas, en una sola llamada
+      const ls = P.listas.map(L=> Object.assign({}, L, { lista: L.lista.map(y=> y === x ? Object.assign({}, y, { hecho: true }) : y) })), P2 = Object.assign({}, P, { listas: ls, lista: ls.flatMap(L=> L.lista) });
+      items.push(trmPasoItem_(t, r, P2, P2.lista.find(y=> y.p.id === hermano.p.id), fechaPaso, nota)); conHermano = true;
+      if(items[1].estatusNuevo) item.estatusTxt = items[1].estatusNuevo;
+    }
   }
   $('tpOk').disabled = true;
   try{
-    const res = await post_({ action:'marcarPasosTramite', pasos: items, usuario: usuarioNombre_() });
-    trmMovilAplicarResp_(res);
+    await trmPasosEnviar_(items);
     cerrarOv_('ov-trm-paso'); TP_PEND = null;
-    notificar(`${pend.folio}: ${des ? 'desmarcado' : 'marcado'} "${x.etiqueta}"${items.length > 1 ? ' y ' + (items.length - 1) + ' paso(s) de adelante' : ''}${item.estatusNuevo ? ' → ' + item.estatusNuevo : ''}.`, 'ok');
+    notificar(`${pend.folio}: ${des ? 'desmarcado' : 'marcado'} "${x.etiqueta}"${conHermano ? ' en Nuevas y Renovación' : items.length > 1 ? ' y ' + (items.length - 1) + ' paso(s) de adelante' : ''}${item.estatusNuevo || item.estatusTxt ? ' → ' + (item.estatusNuevo || item.estatusTxt) : ''}.`, 'ok');
     if(item._sinPrevios && item._sinPrevios.length) notificar(`${item.etiqueta}: marcado con pasos previos pendientes: ${item._sinPrevios.join(', ')}.`, 'aviso');   // 15DICV3 (#396)
     trmPintarDetalle_();
   }catch(err){
@@ -3876,7 +4061,13 @@ async function nexusSeriesPreguntar_(rep){
 // Adaptadores para usar las funciones del escritorio (trmAutLeer_, trmAutAnalizarTexto_, trmAutAplicar_) copiadas en REGLAS DE PASOS.
 try{ Object.defineProperty(window, 'POS_ROWS', { get: ()=> DATA.master.rows, configurable: true }); }catch(e){}
 function trmUsuario_(){ return usuarioNombre_(); }
-async function trmPasosEnviar_(items){ const res = await post_({ action: 'marcarPasosTramite', usuario: usuarioNombre_(), pasos: items }); trmMovilAplicarResp_(res); return res; }
+// 24DICV2-MOVIL (2026-12-24, a petición de César, #472): al marcar CONTRATOS de un masivo de línea libre, FACTURADA va en la misma llamada (igual que el escritorio)
+async function trmPasosEnviar_(items){
+  items = trmMasLibreAgregar_(items);
+  const res = await post_({ action: 'marcarPasosTramite', usuario: usuarioNombre_(), pasos: items }); trmMovilAplicarResp_(res);
+  items.filter(i=> i._masLibre).forEach(i=> notificar(`${i.folioTramite}: FACTURADA se marcó sola (masivo de línea libre, $0, sin factura).`, 'ok'));
+  return res;
+}
 async function trmGuardarCampos_(t, nuevos){
   const fols = trmResumen_(t).lineas.filter(x=> x.fila && !x.cancelada).map(trmFolDe_);
   for(const campo of Object.keys(nuevos)){
