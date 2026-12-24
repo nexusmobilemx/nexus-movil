@@ -672,7 +672,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
+const PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
+// Antes: PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
 // Antes: PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
 // Antes: PANEL_VERSION = '23DICV3-MOVIL';   // 23DICV3-MOVIL (2026-12-23, a petición de César): #455 el Formato Sinergia avisa los datos que faltan o no son válidos · #456 ACTIVACIONES SEPARADAS: folios de activación por línea y comparación con el reporte · #457 columna PLAN en los datos de activación para Telcel y para el cliente
 // Antes: PANEL_VERSION = '23DICV2-MOVIL';   // 23DICV2-MOVIL (2026-12-23, a petición de César): #458 correos de Telcel duplicados se marcan una sola vez · #459 segunda AUTORIZADA / ESCALADA a REVISADO y facturas por partes (FACTURADA se marca al completarse) · #460 pago mensual con arrendamiento desde las partidas · #461 PRECIO DISTRIBUIDOR solo para el administrador
@@ -1917,6 +1918,8 @@ function trmPasos_(t, r){
     // ESCALADA (P84): en trámites anteriores se da por hecha si AUTORIZADA ya está hecha, con su fecha y la nota "trámite anterior".
     const es = lista.find(x=> x.p.base === 'escal'), au = lista.find(x=> x.p.base === 'aut');
     if(es && !es.hecho && au && au.hecho && (au.origen || au.legadoRec)){ es.hecho = true; es.fecha = au.fecha; es.origen = 'historial'; es.nota = 'trámite anterior'; }
+    // 24DICV3 (#474): SIM DAT con todas las líneas libres: IMEI / ICCID queda pendiente sin detener el trámite (se llena con el reporte de activación)
+    { const im = lista.find(x=> x.p.id === 'n.imei'); if(im && !im.hecho && trmSimDatTodas_(t, r)) im.tardio = im.simDat = true; }
     listas.push({ tipo, lista });
   });
   return { listas, lista: listas.flatMap(l=> l.lista), hasN, hasR, masivo };
@@ -1955,7 +1958,32 @@ function trmMasLibreItem_(t, r, P, L){
   return { folioTramite: t['FOLIO TRAMITE'], paso: xf.p.id, etiqueta: xf.etiqueta + (P.listas.length > 1 ? (xf.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : ''), accion:'AUTO', fechaPaso: xc.fecha || '', nota: TRM_MAS_LIBRE_NOTA_,
     estatusNuevo: en !== est && trmEstIdx_(t, en) > trmEstIdx_(t, est) ? en : '' };
 }
-// Al marcar CONTRATOS de un masivo libre, FACTURADA va en la misma llamada.
+/* 24DICV3 (2026-12-24, a petición de César, #474, P468 A, P469 A, P470, P471): «en activaciones empresariales libres» la SIM sale de nuestro almacén. Un solo
+   check por trámite (columna SIM DAT de TRAMITES), que se pone al armar el correo de ENVÍO SOLICITUD o en ACTIVACIÓN. Con él: el correo dice «SIM DAT» en cada
+   línea libre, AUTORIZADA no pide ICCID, el ICCID se llena con el reporte de activación y, si TODAS las líneas nuevas son libres, al marcar ACTIVACIÓN se
+   marcan solas FACTURADA (sin factura) y RECOLECCIÓN. Libre = sin equipo (también BOLSA). Las que alguien desmarcó a mano no se vuelven a marcar. */
+function trmSimDatSi_(t){ return String((t && t['SIM DAT']) || '').trim().toUpperCase() === 'SI'; }
+function trmLineaLibre_(x){ const q = trmSerieReq_(x); return q.iccid && !q.imei; }
+function trmSimDatTodas_(t, r){ const L = trmLineasDe_(r || trmResumen_(t), 'N'); return trmSimDatSi_(t) && !trmEsMasivo_(t) && L.length > 0 && L.every(trmLineaLibre_); }
+const TRM_SIM_DAT_NOTAS_ = { fact: 'AUTOMÁTICO: SIM CARD DAT, sin factura de chip', recol: 'AUTOMÁTICO: SIM CARD DAT, la SIM ya está en nuestro almacén' };
+function trmSimDatItems_(t, r, P){
+  if(!trmSimDatTodas_(t, r)) return [];
+  const L = P.listas.find(q=> q.tipo === 'N'), xa = L && L.lista.find(y=> y.p.id === 'n.actenv'); if(!xa || !xa.hecho) return [];
+  let Q = P, est = trmEstatusActual_(t); const out = [];
+  ['fact', 'recol'].forEach(b=>{
+    const x = Q.lista.find(y=> y.p.id === 'n.' + b); if(!x || x.hecho) return;
+    const regs = (t.pasos || []).filter(y=> y.PASO === x.p.id), u = regs[regs.length - 1];
+    if(u && String(u.ACCION).toUpperCase() === 'DESMARCADO' && !/en cascada al desmarcar/i.test(String(u.NOTA || ''))) return;
+    const en = trmEstatusSimulado_(Q, x, true), sube = en !== est && trmEstIdx_(t, en) > trmEstIdx_(t, est);
+    const it = { folioTramite: t['FOLIO TRAMITE'], paso: x.p.id, etiqueta: x.etiqueta + (P.listas.length > 1 ? ' (Nuevas)' : ''), accion:'AUTO', fechaPaso: xa.fecha || '', nota: TRM_SIM_DAT_NOTAS_[b], estatusNuevo: sube ? en : '' };
+    Object.defineProperty(it, '_simDat', { value: true, enumerable: false }); out.push(it);
+    if(sube) est = en;
+    const ls = Q.listas.map(q=> Object.assign({}, q, { lista: q.lista.map(y=> y.p.id === x.p.id ? Object.assign({}, y, { hecho: true, fecha: xa.fecha }) : y) }));
+    Q = Object.assign({}, Q, { listas: ls, lista: ls.flatMap(q=> q.lista) });
+  });
+  return out;
+}
+// Al marcar CONTRATOS de un masivo libre, FACTURADA va en la misma llamada. 24DICV3 (#474): y al marcar ACTIVACIÓN de un trámite SIM DAT, FACTURADA y RECOLECCIÓN.
 function trmMasLibreAgregar_(items){
   const out = (items || []).slice();
   (items || []).filter(i=> i && i.accion === 'MARCADO' && /^[nr]\.contr$/.test(i.paso || '')).forEach(i=>{
@@ -1964,6 +1992,11 @@ function trmMasLibreAgregar_(items){
     const L = ls.find(q=> q.lista.some(y=> y.p.id === i.paso)); if(!L || out.some(o=> o.folioTramite === i.folioTramite && /^[nr]\.fact$/.test(o.paso || '') && o.paso[0] === i.paso[0])) return;
     const it = trmMasLibreItem_(t, r, Object.assign({}, P0, { listas: ls, lista: ls.flatMap(q=> q.lista) }), L);
     if(it){ Object.defineProperty(it, '_masLibre', { value: true, enumerable: false }); out.push(it); }
+  });
+  (items || []).filter(i=> i && ['MARCADO', 'AUTO'].includes(i.accion) && i.paso === 'n.actenv').forEach(i=>{   // #474
+    const t = TRAMITES_DATA.find(y=> y['FOLIO TRAMITE'] === i.folioTramite); if(!t || !trmSimDatSi_(t)) return;
+    const r = trmResumen_(t), P0 = trmPasos_(t, r), ls = P0.listas.map(L=> Object.assign({}, L, { lista: L.lista.map(y=> y.p.id === i.paso ? Object.assign({}, y, { hecho: true, fecha: i.fechaPaso || y.fecha }) : y) }));
+    trmSimDatItems_(t, r, Object.assign({}, P0, { listas: ls, lista: ls.flatMap(q=> q.lista) })).forEach(it=>{ if(!out.some(o=> o.folioTramite === it.folioTramite && o.paso === it.paso)) out.push(it); });
   });
   return out;
 }
@@ -2213,7 +2246,9 @@ function trmAutAnalizarTexto_(t, texto){
   d.errorFolio = d.folioTrm && d.folioTrm !== t['FOLIO TRAMITE'] ? `el correo es del trámite ${d.folioTrm} y estás en el ${t['FOLIO TRAMITE']}` : '';
   if(!d.folioTrm && d.cliente && !trmMismoCliente_(t.CLIENTE, d.cliente) && !trmMismoCliente_(r.razon, d.cliente)) avisos.push(`el asunto es de "${d.cliente}" y el trámite de "${r.razon || t.CLIENTE}"`);
   if(d.cantidad && d.cantidad !== lineas.length) avisos.push(`el asunto dice ${d.cantidad} línea(s) y el trámite tiene ${lineas.length} línea(s) nuevas`);
-  if(d.renglones.length && d.renglones.length !== lineas.length) avisos.push(`llegaron ${d.renglones.length} renglón(es) para ${lineas.length} línea(s)`);
+  // 24DICV3 (2026-12-24, a petición de César, #474): con SIM DAT, a las líneas libres no les falta renglón ni ICCID: se llenan con el reporte de activación
+  const simDat = x=> trmSimDatSi_(t) && trmLineaLibre_(x), soloEquipo = lineas.filter(x=> !simDat(x)).length;
+  if(d.renglones.length && d.renglones.length !== lineas.length && !(d.renglones.length < lineas.length && d.renglones.length >= soloEquipo)) avisos.push(`llegaron ${d.renglones.length} renglón(es) para ${lineas.length} línea(s)`);
   /* 07DICV1 (2026-12-07, a petición de César, #312 P87 C + P91 A): antes cada renglón iba a la línea con su mismo orden (orden de FOL) y en
      N271126-0054 el iPhone (que Telcel puso primero) cayó en una BOLSA. Ahora: 1) si el renglón trae el número de LÍNEA y es de este trámite,
      va a esa línea (el renglón con IMEI solo a una línea que lleve equipo); 2) los renglones con IMEI que quedan, a las líneas con equipo en
@@ -2231,11 +2266,12 @@ function trmAutAnalizarTexto_(t, texto){
   d.filas = lineas.map((x, i)=>{
     const g = asign.get(x) || null, req = trmSerieReq_(x);
     const o = { x, g, fol: trmFolDe_(x), modelo: nexusMarcaModelo_(x.fila[COL_IDX['MARCA']], x.fila[COL_IDX['MODELO']]), errores: [], avisos: [], valores: {} };
+    if(!g && simDat(x)){ o.simDat = true; o.notas = ['SIM DAT: el ICCID se llena con el reporte de activación']; return o; }   // #474
     if(!g){ o.avisos.push('sin renglón en el correo'); return o; }
     if(g.imei){ if(!req.imei) o.errores.push(`esta línea (${req.tipo}) no lleva IMEI`); else o.valores.IMEI = g.imei; }
     if(g.iccid) o.valores.ICCID = g.iccid;
     if(req.imei && !g.imei && !trmImeiOk_(x.fila[COL_IDX['IMEI']])) o.avisos.push('falta IMEI');
-    if(req.iccid && !g.iccid && !trmIccidOk_(x.fila[COL_IDX['ICCID']])) o.avisos.push('falta ICCID');
+    if(req.iccid && !g.iccid && !trmIccidOk_(x.fila[COL_IDX['ICCID']])){ if(simDat(x)) (o.notas = o.notas || []).push('SIM DAT: el ICCID se llena con el reporte de activación'); else o.avisos.push('falta ICCID'); }
     ['IMEI', 'ICCID'].forEach(c=>{
       if(!o.valores[c]) return;
       const actual = String(x.fila[COL_IDX[c]] == null ? '' : x.fila[COL_IDX[c]]).trim();
@@ -2321,6 +2357,8 @@ function trmTramiteCompleto_(t, P){
 }
 function trmCorreoSuperado_(c){
   if(!c || !['PENDIENTE', 'SIN TICKET'].includes(c.ESTADO) || !c.TRAMITE || !trmCorreoDelTramite_(c, c.TRAMITE)) return false;
+  // 24DICV3 (2026-12-24, a petición de César, #477 punto 3): una factura nunca se da por revisada desde aquí; pasa a REVISADO solo cuando sus documentos ya están guardados (N221226-0077)
+  if(String(c.TIPO || '').trim().toUpperCase() === 'FACTURA') return false;
   const t = (TRAMITES_DATA || []).find(x=> x['FOLIO TRAMITE'] === c.TRAMITE); if(!t) return false;
   if(trmTramiteCompleto_(t)) return true;   // 24NOVV1 (#259)
   if(c.ESTADO !== 'PENDIENTE') return false;
@@ -2644,7 +2682,7 @@ function facComparar_(t, tipo, facturas, sinChip){   // 28OCTV1 (#128): sinChip 
   facturas.forEach(f=> (f.avisos || []).forEach(a=> avisos.push(`${f.archivo}: ${a}`)));
   return { filas, avisos, equipos: conEquipo.length, todoOk: filas.length > 0 && filas.every(x=> x.ok) && !avisos.length };
 }
-function trmSimDat_(t){ return ['n.fact', 'r.fact'].some(id=>{ const rec = trmPasoRegistroDe_(t, trmPasoDef_(id)); return !!(rec && /SIM CARD DAT/i.test(rec.NOTA || '')); }) || /Facturas cargadas otra vez:[^\n]*SIM CARD DAT/i.test(String(t.HISTORIAL || '')); }
+function trmSimDat_(t){ return trmSimDatSi_(t) || ['n.fact', 'r.fact'].some(id=>{ const rec = trmPasoRegistroDe_(t, trmPasoDef_(id)); return !!(rec && /SIM CARD DAT/i.test(rec.NOTA || '')); }) || /Facturas cargadas otra vez:[^\n]*SIM CARD DAT/i.test(String(t.HISTORIAL || '')); }
 /* 23DICV2 (2026-12-23, a petición de César, #459, P438 y P439 A): «hay ocasiones que nos mandan una factura anticipada… si llegan más facturas y se
    agregan al trámite». Las facturas del trámite se cuentan JUNTAS: las guardadas en TRAMITES FACTURAS más las nuevas. facEstado_ dice cuáles debe
    tener el checklist y cuáles faltan: Nuevas libres = CHIP; Nuevas con equipo = ARRENDAMIENTO, PAGO INICIAL y CHIP (sin enganche, VENTA DIRECTA en
@@ -2900,7 +2938,7 @@ function trmPintarDetalle_(){
   $('trmDetTit').textContent = (cli ? cli['CLIENTE CORTO'] : t.CLIENTE) + ' · ' + t['FOLIO TRAMITE'];
   /* 04NOVV1-MOVIL (2026-11-04, a petición de César, #162 fase 0, P40 A): el estatus ya no se cambia a mano (lo calculan los pasos, igual
      que en el escritorio: así no se desliga de TRAMITES PASOS, ET / TC ni del tablero). Se ven los pasos, la nota y el historial. */
-  const P = trmPasos_(t, r), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho)).filter(Boolean);
+  const P = trmPasos_(t, r), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho && !x.simDat)).filter(Boolean);
   const pasosHTML = P.listas.map(L=>{
     const hechos = L.lista.filter(x=> x.hecho).length;
     return `<div class="pasos-cab"><span>${P.listas.length > 1 ? (L.tipo === 'N' ? 'Nuevas' : 'Renovación') : 'Pasos'}</span><span class="k">${hechos} de ${L.lista.length} hechos</span></div>`
@@ -4065,6 +4103,7 @@ function trmUsuario_(){ return usuarioNombre_(); }
 async function trmPasosEnviar_(items){
   items = trmMasLibreAgregar_(items);
   const res = await post_({ action: 'marcarPasosTramite', usuario: usuarioNombre_(), pasos: items }); trmMovilAplicarResp_(res);
+  { const sd = items.filter(i=> i._simDat); if(sd.length) notificar(`${sd[0].folioTramite}: ${sd.map(i=> i.etiqueta).join(' y ')} se marcaron solas (SIM CARD DAT, de nuestro almacén).`, 'ok'); }   // #474
   items.filter(i=> i._masLibre).forEach(i=> notificar(`${i.folioTramite}: FACTURADA se marcó sola (masivo de línea libre, $0, sin factura).`, 'ok'));
   return res;
 }
