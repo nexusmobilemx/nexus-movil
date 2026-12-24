@@ -672,7 +672,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '23DICV3-MOVIL';   // 23DICV3-MOVIL (2026-12-23, a petición de César): #455 el Formato Sinergia avisa los datos que faltan o no son válidos · #456 ACTIVACIONES SEPARADAS: folios de activación por línea y comparación con el reporte · #457 columna PLAN en los datos de activación para Telcel y para el cliente
+const PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
+// Antes: PANEL_VERSION = '23DICV3-MOVIL';   // 23DICV3-MOVIL (2026-12-23, a petición de César): #455 el Formato Sinergia avisa los datos que faltan o no son válidos · #456 ACTIVACIONES SEPARADAS: folios de activación por línea y comparación con el reporte · #457 columna PLAN en los datos de activación para Telcel y para el cliente
 // Antes: PANEL_VERSION = '23DICV2-MOVIL';   // 23DICV2-MOVIL (2026-12-23, a petición de César): #458 correos de Telcel duplicados se marcan una sola vez · #459 segunda AUTORIZADA / ESCALADA a REVISADO y facturas por partes (FACTURADA se marca al completarse) · #460 pago mensual con arrendamiento desde las partidas · #461 PRECIO DISTRIBUIDOR solo para el administrador
 // Antes: PANEL_VERSION = '16DICV6-MOVIL';   // 16DICV6-MOVIL (2026-12-16, a petición de César): #406 el trámite que solo espera el pago de comisión (paso COMPLETADO) se ve en verde, igual que el escritorio · #398 H17 factura de otro trámite: se pregunta antes de moverla   // 16DICV3-MOVIL (2026-12-16, a petición de César, #401): al tocar un buscador con un filtro puesto (Dashboard, Clientes, Trámites, Adendum Resumen) se selecciona todo y lo primero que se escribe o pega empieza una búsqueda nueva y quita el cliente activo. Antes: 15DICV3-MOVIL — 15DICV3-MOVIL (2026-12-15, a petición de César): #396 pasos sin los previos igual que el escritorio (nota automática), #397 ORIGEN = MÓVIL, avisos del servidor y N1 (hora de los correos de un dígito). Antes: 10DICV2-MOVIL — 10DICV2-MOVIL (2026-12-10, a petición de César, #356): meses restantes del Adendum calculados igual que escritorio (FIN con año de 2 dígitos, respaldo de Master). Antes: 10DICV1-MOVIL — 10DICV1-MOVIL (2026-12-10, a petición de César, #350): X para borrar la búsqueda en todos los cuadros de búsqueda (igual que ESC). Antes: 08DICV6-MOVIL — 08DICV6-MOVIL (2026-12-08, a petición de César, #337 P180 B): bloque PROPUESTA VERTICAL del escritorio 08DICV6: imágenes de 1080 × 1920 y sin CONDICIONES. Antes: 08DICV5-MOVIL —   // 08DICV5-MOVIL (2026-12-08, a petición de César, #334 P175 A): se sincronizan con el escritorio 08DICV5 el bloque PROPUESTA VERTICAL (con la hoja comparativa de #332), la lectura de autorizaciones de #312 (folio MC, números de línea, descripción sin importes) y los tipos de correo «ERROR DE LECTURA» / «SIN CLASIFICAR» de #321/#322. Antes: 01DICV1-MOVIL —   // 01DICV1-MOVIL (2026-12-01, #291): la colonia vacía ya no cuenta como dato faltante · 24NOVV1-MOVIL (2026-11-24, #259 #260): trámite completo sin avisos de correo; propuesta a rep. legal + empresa · 23NOVV3-MOVIL (2026-11-23, #253): ticket en mayúsculas y minúsculas · 23NOVV2-MOVIL (2026-11-23, #250 #251): caché de Mis pendientes, Comisiones, Reporte y cambios de número; pegado limpio y Adendum por número · 23NOVV1-MOVIL (2026-11-23, #247 #248): IMEI / ICCID no bloquea; cambios de número al cargar Master · 22NOVV4-MOVIL (2026-11-22, #246): número en naranja si tuvo cambio de número y búsqueda por el número anterior · 22NOVV2-MOVIL (2026-11-22, #241 #242): asunto en la primera línea de los correos a Telcel y colores de la propuesta simplificada · 22NOVV1-MOVIL (2026-11-22, #228 #234 #236): propuesta simplificada vertical igual al escritorio, correos superados a REVISADO y asignar correos por folio, foto del código de IMEI si la cámara no abre · 21NOVV1-MOVIL (2026-11-21, #229 #231): la lista de Trámites muestra el paso pendiente; correos a Telcel a corporativo56.r6@ · 19NOVV2-MOVIL (2026-11-19, #222): cotizaciones ordenadas por la fecha de su versión más reciente · 19NOVV1-MOVIL (2026-11-19, #214): «Qué hago ahora» ya no cuenta como mi acción un paso nuestro que espera un paso previo (reglas copiadas del escritorio 19NOVV1) · 18NOVV2-MOVIL (2026-11-18, #162 P42 B): RENOVACIÓN APLICADA y FACTURA se aceptan desde la bandeja de correos del móvil (lectura del PDF en el teléfono); reglas de pasos al día con el escritorio 18NOVV1 · 18NOVV1-MOVIL (2026-11-18, #212): un correo de Telcel anterior a la marca de su paso ya no pide acción · 17NOVV1-MOVIL (2026-11-17, #209): «Qué hago ahora» con las reglas nuevas de acción nuestra / en espera · 11NOVV1-MOVIL (2026-11-11, #162 fase 3): propuesta, tickets, WhatsApp, foto de documento, validar IMEI, Comisiones y Reporte (César), acciones sin señal y AUTORIZADA de nuevas · 09NOVV1-MOVIL (2026-11-09, #189 sesión en memoria y aviso sin token; #191 CONTRATOS sin previos) · 07NOVV1-MOVIL (2026-11-07, #182): la sesión ya no se cierra por un rechazo pasajero; volver a entrar sin recargar · 06NOVV3-MOVIL: salir de Pendientes ya no pregunta «¿Descartar lo capturado?» · 06NOVV1-MOVIL (2026-11-06, #176): correos de Telcel solo por número de trámite · 04NOVV2-MOVIL (#162 fase 2): «Qué hago ahora», correos de Telcel y responsable del trámite · 04NOVV1-MOVIL (2026-11-04, #162 fases 0–1 y #166): pasos del trámite con las reglas del escritorio, sin estatus libre, nota e historial; Mis pendientes en el Dashboard · 22OCTV3-MOVIL (2026-10-22): instalable como app (#68) ·   // 22OCTV2-MOVIL (2026-10-22): CONTRATO FIRMADO también en renovaciones (#62) · 21OCTV8-MOVIL: + estatus ACTIVACION ENVIADA (#40) · 21OCTV2-MOVIL: estatus nuevos de trámites (#26) · 13OCTV1-MOVIL: Precios AK con el inventario RUNNING
 const AUTH_STORAGE_KEY = 'nexus_auth_session_movil_v1';
@@ -1705,7 +1706,8 @@ alCargar_('trm', trmActRecalc_);
 function trmSinAcentos_(s){ return norm_(s); }
 function trmEstatusActual_(t){ return trmEstatus_(t); }
 function trmNuevasRenov_(r){ return { nuevas: r.nuevas, renov: r.renov }; }
-function trmEsMasivo_(t){ const c = (DATA.cot || []).find(x=> x['FOLIO COTIZACIÓN'] === (t && t['FOLIO COTIZACIÓN'])); return !!(c && /^COTIZACIÓN MASIVA/.test(String(c['OBSERVACIÓN'] || ''))); }
+function trmEsMasivo_(t){ const esq = String((t && t.ESQUEMA) || '').trim().toUpperCase(); if(esq === 'MASIVO' || esq === 'EMPRESARIAL') return esq === 'MASIVO';   // 24DICV1-MOVIL (2026-12-24, a petición de César, #468): lo define el plan (dato del servidor)
+  const c = (DATA.cot || []).find(x=> x['FOLIO COTIZACIÓN'] === (t && t['FOLIO COTIZACIÓN'])); return !!(c && /^COTIZACIÓN MASIVA/.test(String(c['OBSERVACIÓN'] || ''))); }
 // 04NOVV3-MOVIL (#162 fase 2): nombres del escritorio para el tablero «Qué hago ahora» y los correos de Telcel
 function clientesNormalizaTexto(s){ return norm_(s); }
 function trmClienteCorto_(txt){ const c = clienteDeTexto_(txt); return c ? String(c['CLIENTE CORTO'] || '').trim() : ''; }
@@ -2149,8 +2151,6 @@ function trmAutAnalizarTexto_(t, texto){
   if(!d.folioTrm && d.cliente && !trmMismoCliente_(t.CLIENTE, d.cliente) && !trmMismoCliente_(r.razon, d.cliente)) avisos.push(`el asunto es de "${d.cliente}" y el trámite de "${r.razon || t.CLIENTE}"`);
   if(d.cantidad && d.cantidad !== lineas.length) avisos.push(`el asunto dice ${d.cantidad} línea(s) y el trámite tiene ${lineas.length} línea(s) nuevas`);
   if(d.renglones.length && d.renglones.length !== lineas.length) avisos.push(`llegaron ${d.renglones.length} renglón(es) para ${lineas.length} línea(s)`);
-  const enMaster = new Map(), enCancel = new Map(), canceladas = nexusFilasCanceladas_();   // 17NOVV1 (#201): canceladas aparte, sin aviso
-  POS_ROWS.forEach(f=>{ if(lineas.some(x=> x.fila === f)) return; const dest = canceladas.has(f) ? enCancel : enMaster; ['IMEI', 'ICCID'].forEach(c=>{ const v = String(f[COL_IDX[c]] == null ? '' : f[COL_IDX[c]]).replace(/\D/g, ''); if(v.length >= 15) dest.set(v, f); }); });
   /* 07DICV1 (2026-12-07, a petición de César, #312 P87 C + P91 A): antes cada renglón iba a la línea con su mismo orden (orden de FOL) y en
      N271126-0054 el iPhone (que Telcel puso primero) cayó en una BOLSA. Ahora: 1) si el renglón trae el número de LÍNEA y es de este trámite,
      va a esa línea (el renglón con IMEI solo a una línea que lleve equipo); 2) los renglones con IMEI que quedan, a las líneas con equipo en
@@ -2178,12 +2178,17 @@ function trmAutAnalizarTexto_(t, texto){
       const actual = String(x.fila[COL_IDX[c]] == null ? '' : x.fila[COL_IDX[c]]).trim();
       const real = c === 'IMEI' ? trmImeiOk_(actual) : trmIccidOk_(actual);   // la clave SAP o el color temporales se reemplazan sin aviso
       if(real && actual.replace(/\s/g, '').toUpperCase() !== String(o.valores[c]).toUpperCase()) o.avisos.push(`${c} cambia: ${actual} → ${o.valores[c]}`);
-      const otra = enMaster.get(String(o.valores[c]).replace(/\D/g, ''));
-      if(otra) o.avisos.push(`${c} ya está en Master: FOL ${otra[COL_IDX['FOL']]} (${otra[COL_IDX['CLIENTE']]})`);
-      else { const can = enCancel.get(String(o.valores[c]).replace(/\D/g, '')); if(can) (o.notas = o.notas || []).push(`${c} estuvo en FOL ${can[COL_IDX['FOL']]} (cancelada)`); }   // 17NOVV1 (#201)
     });
     if(g.region){ const actual = COL_IDX['REGIÓN'] != null ? String(x.fila[COL_IDX['REGIÓN']] || '').trim().toUpperCase() : ''; if(actual !== g.region){ o.region = g.region; if(actual) o.avisos.push(`región ${actual} → ${g.region} (la del ICCID)`); } }
     return o;
+  });
+  // 24DICV1 (2026-12-24, a petición de César, #465): serie que ya está en otra línea: abierta = error, concluida = aviso (se confirma al guardar), cancelada = nota (#201)
+  d.repVistos = [];
+  nexusSeriesRepetidas_(d.filas.filter(o=> Object.keys(o.valores).length).map(o=> ({ fol: o.fol, valores: o.valores }))).forEach(x=>{
+    const o = d.filas.find(y=> String(y.fol).trim() === x.fol); if(!o) return;
+    if(x.estado === 'cancelada') (o.notas = o.notas || []).push(nexusSerieRepTxt_(x));
+    else if(x.estado === 'abierta') o.errores.push(x.mismoEnvio ? `${x.col} repetido en el correo (FOL ${x.folOtra})` : nexusSerieRepTxt_(x));
+    else { o.avisos.push(nexusSerieRepTxt_(x)); d.repVistos.push(x.clave); }
   });
   d.avisos = avisos;
   return d;
@@ -2193,8 +2198,8 @@ async function trmAutAplicar_(t, d, fechaPaso, messageId, faltan, extraNota){
   {
     const partidas = d.filas.filter(o=> Object.keys(o.valores).length).map(o=> ({ fol: Number(o.fol) || o.fol, valores: o.valores }));
     if(partidas.length){
-      const rp = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'actualizarPartidasTelcel', partidas }) }).then(y=> y.json());
-      if(!rp || rp.ok !== true) throw new Error('IMEI / ICCID: ' + ((rp && rp.error) || 'el servidor no confirmó'));
+      // 24DICV1 (#465): repetido en una línea concluida = se pregunta (lo automático nunca confirma)
+      await nexusPartidasPost_(partidas, { solo: /^APLICADO SOLO/.test(extraNota || ''), vistos: d.repConfirmado ? d.repVistos : [] });
       partidas.forEach(p=>{ const o = d.filas.find(y=> String(y.fol) === String(p.fol)); Object.entries(p.valores).forEach(([c, v])=>{ if(o && COL_IDX[c] != null) o.x.fila[COL_IDX[c]] = v; }); });
     }
     const regiones = d.filas.filter(o=> o.region).map(o=> ({ fol: o.fol, valor: o.region }));
@@ -2290,14 +2295,62 @@ function trmPasoPendiente_(t, r){
 const TRM_PAGO_NA_NOTA_ = 'AUTOMÁTICO (flujo): NO APLICA · sin pago: ';
 function trmPagoNaBloqueado_(x){ return !!(x && x.p && x.p.base === 'pago' && x.na && String(x.nota || '').indexOf(TRM_PAGO_NA_NOTA_) === 0); }
 const TRM_PAGO_NA_MOTIVO_ = 'Bloqueado: pago inicial $0 desde el inicio (NO APLICA automático). Si es un error, se corrige en la hoja.';
-function nexusFilasCanceladas_(){
-  const s = new Set();
-  (POS_ROWS || []).forEach(f=>{ if(COL_IDX['ET'] != null && String(f[COL_IDX['ET']] == null ? '' : f[COL_IDX['ET']]).trim().toUpperCase() === 'C') s.add(f); });
-  (TRAMITES_DATA || []).forEach(t=>{
-    let est = ''; try{ est = trmEstatusActual_(t); }catch(e){}
-    if(est === 'CANCELADO') (trmVinculos.get(t['FOLIO TRAMITE']) || []).forEach(v=>{ if(v && v.fila) s.add(v.fila); });
+/* 24DICV1 (2026-12-24, a petición de César, #465, P452 y P454): un IMEI o ICCID que ya está en otra línea. Si la otra línea está cancelada (ET = C o su
+   trámite CANCELADO) se usa sin preguntar; si está concluida (ET = F o trámite COMPLETADA) se pide confirmar; si está abierta no se guarda. La
+   última palabra la tiene el servidor (actualizarPartidasTelcel); aquí se avisa antes con lo que hay en pantalla. */
+function nexusSerieClave_(col, v){
+  const s = String(v == null ? '' : v).replace(/[\s'`´’]/g, '');
+  return col === 'IMEI' ? (/^\d{15}$/.test(s) ? s : '') : (/^8952\d{15,16}$/.test(s) ? s.slice(0, 19) : '');   // el ICCID llega con 19 o 20 dígitos
+}
+// items = [{ fol, valores:{ IMEI, ICCID } }]. Un renglón por serie, con la peor situación (abierta > concluida > cancelada).
+function nexusSeriesRepetidas_(items){
+  const cols = ['IMEI', 'ICCID'].filter(c=> COL_IDX[c] != null), iFol = COL_IDX['FOL'], folDe = f=> String(f[iFol] == null ? '' : f[iFol]).trim();
+  const nuevos = new Map((items || []).map(o=> [String(o.fol).trim(), o.valores || {}])), buscar = new Map(), propia = new Map();
+  POS_ROWS.forEach(f=>{ const k = folDe(f); if(nuevos.has(k) && !propia.has(k)) propia.set(k, f); });
+  nuevos.forEach((v, fol)=> cols.forEach(c=>{
+    const k = nexusSerieClave_(c, v[c]), f = propia.get(fol); if(!k || (f && nexusSerieClave_(c, f[COL_IDX[c]]) === k)) return;   // la que ya tenía no se revisa
+    const id = c + '|' + k; if(!buscar.has(id)) buscar.set(id, []); buscar.get(id).push({ fol, valor: String(v[c]).trim() });
+  }));
+  if(!buscar.size) return [];
+  const trm = new Map(); (TRAMITES_DATA || []).forEach(t=> (trmVinculos.get(t['FOLIO TRAMITE']) || []).forEach(v=>{ if(v && v.fila) trm.set(v.fila, t); }));
+  const peor = new Map(), nivel = { cancelada: 0, concluida: 1, abierta: 2 };
+  POS_ROWS.forEach(f=>{
+    const fo = folDe(f), nv = propia.get(fo) === f ? nuevos.get(fo) : null;
+    cols.forEach(c=>{
+      const k = nexusSerieClave_(c, nv && nv[c] != null && String(nv[c]).trim() !== '' ? nv[c] : f[COL_IDX[c]]), L = k && buscar.get(c + '|' + k); if(!L) return;
+      L.forEach(q=>{
+        if(q.fol === fo) return;
+        const t = trm.get(f), et = String(f[COL_IDX['ET']] == null ? '' : f[COL_IDX['ET']]).trim().toUpperCase(); let est = ''; try{ est = t ? trmEstatusActual_(t) : ''; }catch(e){}
+        const estado = et === 'C' || est === 'CANCELADO' ? 'cancelada' : et === 'F' || est === 'COMPLETADA' ? 'concluida' : 'abierta', clave = q.fol + '|' + c + '|' + k, ya = peor.get(clave);
+        if(ya && nivel[ya.estado] >= nivel[estado]) return;
+        peor.set(clave, { fol: q.fol, col: c, valor: q.valor, clave, folOtra: fo, tramite: t ? t['FOLIO TRAMITE'] : '', cliente: String(f[COL_IDX['CLIENTE']] || '').trim(), numero: String(f[COL_IDX['NUMERO']] == null ? '' : f[COL_IDX['NUMERO']]).trim(), estado, mismoEnvio: nuevos.has(fo) });
+      });
+    });
   });
-  return s;
+  return Array.from(peor.values());
+}
+function nexusSerieRepTxt_(x){
+  const donde = `${x.col} ${x.valor} está en FOL ${x.folOtra} (${[x.tramite, x.cliente].filter(Boolean).join(', ')})`;
+  if(x.estado === 'cancelada') return `${x.col} estuvo en FOL ${x.folOtra} (cancelada)`;
+  return x.estado === 'abierta' ? `El ${donde}, que sigue ${x.tramite ? 'abierto. Si lo vas a rehacer, cancela primero ese trámite.' : 'abierta. Si la vas a rehacer, cancela primero esa línea.'}` : `${donde}, ya concluid${x.tramite ? 'o' : 'a'}`;
+}
+/* 24DICV1 (#465): guarda partidas en Master y, si el servidor dice que una serie ya está en una línea concluida, pregunta una sola vez y repite el
+   envío con lo confirmado. opc.vistos = claves que el usuario ya confirmó; opc.series = todo el envío cuando va por lotes; opc.solo = proceso
+   automático (nunca confirma). La respuesta trae en .vistos lo confirmado, para los siguientes lotes. */
+async function nexusPartidasPost_(partidas, opc){
+  opc = opc || {};
+  let vistos = (opc.vistos || []).slice();
+  for(let vuelta = 0; ; vuelta++){
+    const body = { action:'actualizarPartidasTelcel', partidas, usuario: trmUsuario_() };
+    if(opc.series) body.series = opc.series;
+    if(vistos.length) body.confirmarRepetidos = vistos;
+    const r = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) }).then(x=> x.json());
+    if(r && r.ok === true) return Object.assign(r, { vistos });
+    const rep = (r && r.repetidos) || [];
+    if(!rep.length || opc.solo || vuelta > 1 || rep.some(x=> x.estado === 'abierta')) throw new Error((r && r.error) || 'El servidor no confirmó la actualización.');
+    if(!(await nexusSeriesPreguntar_(rep))){ const e = new Error('se canceló: hay IMEI / ICCID que ya están en otra línea. No se guardó nada.'); e.cancelado = true; throw e; }
+    vistos = vistos.concat(rep.map(x=> x.clave));
+  }
 }
 function trmActDig_(v){ return String(v == null ? '' : v).replace(/\D/g, ''); }
 function trmLineaForzosa_(x){
@@ -3816,6 +3869,10 @@ function cargarLibreria_(nombre){
   return _libreriasCargando_[nombre];
 }
 /* ---------- AUTORIZADA de líneas nuevas desde el móvil (fase 2, P42) ---------- */
+/* 24DICV1-MOVIL (2026-12-24, a petición de César, #465): la misma pregunta del escritorio, con la ventana del teléfono. */
+async function nexusSeriesPreguntar_(rep){
+  return confirm(`IMEI / ICCID repetido\n\n${rep.map(x=> '• FOL ' + x.fol + ': ' + nexusSerieRepTxt_(x)).join('\n')}\n\nSi lo guardas, queda repetido y anotado en el historial del trámite.\n\n¿Guardar de todos modos?`);
+}
 // Adaptadores para usar las funciones del escritorio (trmAutLeer_, trmAutAnalizarTexto_, trmAutAplicar_) copiadas en REGLAS DE PASOS.
 try{ Object.defineProperty(window, 'POS_ROWS', { get: ()=> DATA.master.rows, configurable: true }); }catch(e){}
 function trmUsuario_(){ return usuarioNombre_(); }
@@ -3835,6 +3892,7 @@ correoAceptar_ = async function(c){
   if(!(c.TIPO === 'AUTORIZADA' && !/RENOVACI/i.test(String(c.ASUNTO || '')))) return correoAceptar0_(c);
   const t = DATA.trm.find(x=> x['FOLIO TRAMITE'] === c.TRAMITE); if(!t){ notificar('El trámite no está cargado.', 'error'); return; }
   if(CARGADO.master !== 'ok' && CARGADO.master !== 'cache'){ notificar('Cargando Master; vuelve a intentar en unos segundos.', 'aviso'); cargar('master'); return; }
+  trmVincular_();   // 24DICV1-MOVIL (#465): para saber de qué trámite es cada línea de Master
   const d = trmAutAnalizarTexto_(t, c.DETALLE || '');
   if(d.errorFolio){ notificar('No se aplicó: ' + d.errorFolio, 'error'); return; }
   const malas = d.filas.filter(o=> o.errores.length);
@@ -3843,6 +3901,7 @@ correoAceptar_ = async function(c){
   const avisos = d.avisos.concat(d.filas.flatMap(o=> o.avisos.map(a=> 'FOL ' + o.fol + ': ' + a)));
   const P = trmPasos_(t), xa = P.lista.find(y=> y.p.id === 'n.aut'), faltan = xa ? trmPasosFaltan_(P, xa) : [];
   if(!confirm(`AUTORIZADA en ${t['FOLIO TRAMITE']}: ${n} línea(s) con IMEI / ICCID${d.mc ? ', MC ' + d.mc : ''}.${avisos.length ? '\n\nAvisos:\n· ' + avisos.join('\n· ') : ''}${faltan.length ? '\n\nFaltan pasos previos: ' + faltan.join(', ') : ''}\n\n¿Aplicar?`)) return;
+  d.repConfirmado = true;   // 24DICV1-MOVIL (#465): los repetidos con líneas concluidas ya salieron en los avisos de esta confirmación
   const res0 = await correoEstado_(c['MESSAGE ID'], 'APLICANDO').catch(err=> ({ ok: false, error: err.message }));
   if(!res0 || res0.ok !== true){ notificar('Otro panel ya está aplicando este correo.', 'aviso'); return; }
   try{
