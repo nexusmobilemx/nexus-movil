@@ -672,7 +672,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
+const PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
+// Antes: PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
 // Antes: PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
 // Antes: PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
 // Antes: PANEL_VERSION = '23DICV3-MOVIL';   // 23DICV3-MOVIL (2026-12-23, a petición de César): #455 el Formato Sinergia avisa los datos que faltan o no son válidos · #456 ACTIVACIONES SEPARADAS: folios de activación por línea y comparación con el reporte · #457 columna PLAN en los datos de activación para Telcel y para el cliente
@@ -2034,8 +2035,12 @@ function trmDesmarcarItem_(t, r, x, nota){
   if(x.p.base === 'sol') item.et = { valor: 'I', fols };
   if(x.p.base === 'expent') item.et = { valor: 'T', desde: ['E'], fols };
   if(x.p.base === 'contr' && x.tipo === 'N' && /PAPERLESS/.test(x.nota || '')) item.nota = nota + ' · se quita PAPERLESS';
+  // 25DICV1 (2026-12-25, a petición de César, #398 H25): desmarcar quita el paso pero no los datos que dejó; la nota dice cuáles siguen guardados
+  else if(TRM_DATOS_PASO_[x.p.base]) item.nota = nota + ' · datos sin cambio: ' + TRM_DATOS_PASO_[x.p.base];
   return item;
 }
+const TRM_DATOS_PASO_ = { seclie: 'SECLIENTE', aut: 'IMEI e ICCID en Master', imei: 'IMEI e ICCID en Master', idcop: 'IDCOP y fecha de portabilidad', actenv: 'folios de activación',
+  act: 'NUMERO, CUENTA, INICIO y FIN en Master', conf: 'INICIO y FIN en Master', fact: 'facturas guardadas', contr: 'TC en Master' };
 /* 15DICV3 (2026-12-15, a petición de César, auditoría N1): FECHA CORREO con hora de un dígito («8:23») ya no cae a las 12:00. */
 function nexusFechaHoraTxt_(s){
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{2}))?/.exec(String(s == null ? '' : s).trim());
