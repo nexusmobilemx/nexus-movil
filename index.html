@@ -147,9 +147,6 @@
   .tab-cas button b{ font-size:22px; line-height:1; }
   .tab-cas button span{ font-size:11px; color:var(--text-faint); }
   .tab-cas button.on{ border-color:var(--c); }
-  .tab-fil{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .tab-fil button{ height:32px; padding:0 12px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--text-dim); font-size:13px; }
-  .tab-fil button.on{ background:var(--cyan); border-color:var(--cyan); color:#08111F; font-weight:600; }
   .correo{ padding:12px 0; border-bottom:1px solid var(--line-soft); }
   .correo-acc{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
   .correo-acc .btn-prim{ width:auto; height:40px; padding:0 16px; margin:0; }
@@ -158,7 +155,6 @@
   .cr-asig{ display:flex; gap:8px; align-items:center; margin-top:8px; }
   .cr-asig select{ flex:1; min-width:0; height:40px; }
   .cr-asig .btn-prim{ width:auto; height:40px; padding:0 16px; margin:0; }
-  .resp-sel{ width:100%; height:44px; margin-top:6px; border-radius:10px; border:1px solid var(--line); background:var(--surface); padding:0 12px; font-size:15px; }
   .grande{ font-size:22px; line-height:1.1; }
   .mega{ font-size:34px; line-height:1.05; }
   .avance{ height:4px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:6px; }
@@ -672,7 +668,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
+const PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
+// Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
 // Antes: PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
 // Antes: PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
 // Antes: PANEL_VERSION = '24DICV1-MOVIL';   // 24DICV1-MOVIL (2026-12-24, a petición de César): #462 A/B real de personas físicas (clic en A/B) y comparación con el PDF · #463 y #464 datos del cliente masivo · #465 IMEI / ICCID repetidos · #466 pago mensual de las cotizaciones por revisar · #467 correos de Telcel: se leen todos, un clic y facturas de trámites combinados · #468 masivo o empresarial según el plan · #469 contrato de Telcel en trámites masivos · #470 el aviso de una regla ya no dice «Reintentar»
@@ -785,7 +782,7 @@ const FUENTES = {
   exist:    { url:'getExistenciasCD01Data', tomar: d=> esLucero_() ? existSinDat_(d.rows || []) : d.rows || [] },   // 23DICV2 (#461)
   run:      { url:'getInventarioRunning', tomar: d=> d.rows || [] },   // 13OCTV1-MOVIL (#51)
   cot:      { url:'getCotizacionesData', tomar: d=> (d.rows || []).filter(c=> /^C\d{6}-\d{4}$/.test(String(c['FOLIO COTIZACIÓN'] || '').trim())) },
-  trm:      { url:'getTramitesData', tomar: d=>{ DATA.act = d.activaciones || []; cacheSet('act', DATA.act); return d.rows || []; } },
+  trm:      { url:'getTramitesData', tomar: d=>{ DATA.act = d.activaciones || []; cacheSet('act', DATA.act); if(d.feriados){ DATA.feriados = d.feriados; cacheSet('feriados', d.feriados); } return d.rows || []; } },
   tickets:  { url:'getRegistroTickets', tomar: d=> d.tickets || [] },
   correos:  { url:'getCorreosTelcel', tomar: d=> d.correos || [] }   // 04NOVV3-MOVIL (#162 fase 2)
 };
@@ -804,7 +801,7 @@ async function cargar(clave, forzar){
   if(clave === 'exist' && esLucero_()) await existLimpiarCopia_();
   if(!CARGADO[clave]){
     const c = await cacheGet(clave);
-    if(c && !CARGADO[clave]){ DATA[clave] = c; if(clave === 'trm'){ const a = await cacheGet('act'); if(a) DATA.act = a; } CARGADO[clave] = 'cache'; (ALCARGAR[clave] || []).forEach(fn=> fn('cache')); }
+    if(c && !CARGADO[clave]){ DATA[clave] = c; if(clave === 'trm'){ const a = await cacheGet('act'); if(a) DATA.act = a; const fe = await cacheGet('feriados'); if(fe && !DATA.feriados) DATA.feriados = fe; } CARGADO[clave] = 'cache'; (ALCARGAR[clave] || []).forEach(fn=> fn('cache')); }
   }
   try{
     const r = await fetch(APPS_SCRIPT_URL + '?action=' + f.url).then(x=> x.json());
@@ -1185,54 +1182,61 @@ $('dashInput').addEventListener('input', ()=>{
 });
 ENTRAR.dashboard = ()=>{ if(!DASH_TEL) dashPintar_(); ['trm', 'master', 'correos', 'cot'].forEach(k=> cargar(k)); };
 
-/* ===== Tablero «Qué hago ahora» en el móvil (04NOVV3-MOVIL, 2026-11-04, a petición de César, #162 fase 2, P41 A) =====
-   Mismo cálculo del escritorio (dashTabModelo_, copiado en el bloque REGLAS DE PASOS): un renglón por trámite abierto con su siguiente
-   paso; casillas Requieren mi acción / Correos / Esperando Telcel / Detenidos y filtros Todos · Míos · César · Lucero · Vencidos. «Míos» y
-   César / Lucero usan el RESPONSABLE del trámite (o quien marcó el último paso). Tocar un renglón abre el trámite. */
-const DASH_TAB_M_ = { cas: '', filtro: 'todos', lista: [] };
+/* ===== Tablero de trámites en el móvil (25DICV2-MOVIL, 2026-12-25, a petición de César, #484 P490 y P491) =====
+   La misma lista del Dashboard · TRÁMITES del escritorio y del correo de la mañana (trmSeguimiento_, copiado en REGLAS DE PASOS): Vencidas, Corte del jueves,
+   Vencen hoy, A tiempo y Dar seguimiento. Sin responsable: César y Lucero ven lo mismo. Tocar un renglón abre el trámite; en «Dar seguimiento» se anota
+   ahí mismo qué respondieron y la espera se vuelve a contar desde ese día. */
+const DASH_TAB_M_ = { cas: '', lista: [], anotar: '' };
 function dashTabMovilPintar_(){
   const cont = $('dashContenido');
   if(VISTA !== 'dashboard' || CLI || DASH_TEL) return;
   if(!DATA.trm.length){ cont.innerHTML = '<div class="vacio-panel">Busca un cliente por nombre o RFC, o escribe un número de teléfono.<br>Cargando trámites…</div>'; return; }
-  let L = []; try{ L = dashTabModelo_(); }catch(e){ console.error(e); }
-  const n = { acc: L.filter(x=> x.accion).length, correo: L.filter(x=> x.correo).length, esp: L.filter(x=> !x.accion).length, rojo: L.filter(x=> x.rojo).length };
-  const cas = [['acc', n.acc, 'Mi acción', 'var(--amber)'], ['correo', n.correo, 'Correos', 'var(--cyan)'], ['esp', n.esp, 'Esperando Telcel', 'var(--green)'], ['rojo', n.rojo, 'Detenidos', 'var(--red)']];
-  const fil = [['todos', 'Todos'], ['mios', 'Míos'], ['cesar', 'César'], ['lucero', 'Lucero'], ['vencidos', 'Vencidos']];
-  let V = L;
-  if(DASH_TAB_M_.cas === 'acc') V = V.filter(x=> x.accion); else if(DASH_TAB_M_.cas === 'correo') V = V.filter(x=> x.correo); else if(DASH_TAB_M_.cas === 'esp') V = V.filter(x=> !x.accion); else if(DASH_TAB_M_.cas === 'rojo') V = V.filter(x=> x.rojo);
-  const f = DASH_TAB_M_.filtro, yo = String(CURRENT_USER_KEY || '').toLowerCase();
-  if(f === 'cesar' || f === 'lucero') V = V.filter(x=> x.quien === f); else if(f === 'mios') V = V.filter(x=> x.quien === yo); else if(f === 'vencidos') V = V.filter(x=> x.rojo);
-  DASH_TAB_M_.lista = V;
+  const previo = $('trmSegTxt') ? $('trmSegTxt').value : '';   // lo que se estaba escribiendo no se pierde si llegan datos
+  TRM_FERIADOS_ = DATA.feriados || [];
+  let S = { acciones: [], seguir: [], corte: null }; try{ trmVincular_(); S = trmSeguimiento_(new Date()); }catch(e){ console.error(e); }
+  const de = e=> S.acciones.filter(a=> a.estado === e);
+  const G = [['vencida', 'Vencidas', 'var(--red)', de('vencida')], ['pronto', 'Vencen hoy', 'var(--amber)', de('pronto')], ['tiempo', 'A tiempo', 'var(--green)', de('tiempo')], ['seguir', 'Dar seguimiento', 'var(--cyan)', S.seguir]];
   try{ correosSuperadosRevisar_(); }catch(e){}   // 22NOVV1-MOVIL (#234)
   const pend = (TRM_CORREOS || []).filter(c=> c.ESTADO === 'PENDIENTE').length;
+  DASH_TAB_M_.lista = [];
+  const renglon = (a, color)=>{ const i = DASH_TAB_M_.lista.push(a) - 1, clave = a.folio + '|' + a.base, abierta = DASH_TAB_M_.anotar === clave;
+    return `<div class="renglon toque" data-tab-i="${i}"><div class="riel" style="background:${color}"></div><div class="cuerpo">
+        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-weight:600; color:var(--cyan)">${esc(a.cliente)}</span><span class="k" style="color:${color}; white-space:nowrap">${esc(a.cuando)}</span></div>
+        <div style="font-size:14px; margin-top:2px">${esc(a.que)}</div>
+        <div class="k">${esc(a.folio)} · ${esc(a.nota)}</div>
+        ${a.estado === 'seguir' ? (abierta ? `<div style="display:flex; gap:8px; margin-top:8px" data-seg-caja><input id="trmSegTxt" aria-label="Qué se hizo o qué respondieron" placeholder="Qué respondieron" style="flex:1; min-width:0; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--surface); padding:0 12px;"><button type="button" class="btn-sec" data-seg-ok="${i}">Guardar</button></div>` : `<button type="button" class="btn-sec" data-seg="${i}" style="margin-top:8px">Anotar seguimiento</button>`) : ''}
+      </div></div>`; };
+  const grupo = g=> g[3].length && (!DASH_TAB_M_.cas || DASH_TAB_M_.cas === g[0]) ? `<div class="pasos-cab" style="padding:0 16px"><span>${esc(g[1])}</span><span class="k">${g[3].length}</span></div>${g[3].map(a=> renglon(a, g[2])).join('')}` : '';
+  const total = S.acciones.length + S.seguir.length;
   cont.innerHTML = `
-    <div class="sec"><div style="display:flex; justify-content:space-between; align-items:baseline;"><div class="sec-t" style="margin:0">Qué hago ahora</div><span class="k">${L.length} en curso${V.length !== L.length ? ' · ' + V.length + ' con el filtro' : ''}</span></div>
-      <div class="tab-cas">${cas.map(c=> `<button type="button" data-tcas="${c[0]}" class="${DASH_TAB_M_.cas === c[0] ? 'on' : ''}" style="--c:${c[3]}"><b class="num">${c[1]}</b><span>${c[2]}</span></button>`).join('')}</div>
-      <div class="tab-fil">${fil.map(x=> `<button type="button" data-tfil="${x[0]}" class="${f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+    <div class="sec"><div style="display:flex; justify-content:space-between; align-items:baseline;"><div class="sec-t" style="margin:0">Trámites</div><span class="k">${S.acciones.length} por hacer</span></div>
+      <div class="tab-cas">${G.map(g=> `<button type="button" data-tcas="${g[0]}" aria-pressed="${DASH_TAB_M_.cas === g[0]}" class="${DASH_TAB_M_.cas === g[0] ? 'on' : ''}" style="--c:${g[2]}"><b class="num">${g[3].length}</b><span>${g[1]}</span></button>`).join('')}</div>
       <button type="button" class="btn-sec" id="dashCorreosBtn" style="width:100%; margin-top:8px">Correos de Telcel por revisar${pend ? ' (' + pend + ')' : ''}</button>
+      ${S.corte ? `<div class="k" style="margin-top:8px; color:var(--amber)"><b>${esc(S.corte.titulo)}</b> ${esc(S.corte.texto)}</div>` : ''}
     </div>
-    ${V.length ? V.map((x, i)=>{
-      const nuestra = y=> dashTabLado_(y, x.t && trmEsMasivo_(x.t)) === 'nuestra';
-      const titulo = x.correo && (!x.actual || !nuestra(x.actual)) ? 'Revisar correo · ' + trmCorreoNombrePaso_(x.correo.TIPO) : x.actual ? (nuestra(x.actual) ? 'Falta ' + x.actual.etiqueta : 'Esperando ' + x.actual.etiqueta) : '';
-      const color = x.rojo ? 'var(--red)' : x.accion ? 'var(--amber)' : 'var(--green)';
-      return `<div class="renglon toque" data-tab-i="${i}"><div class="riel" style="background:${color}"></div><div class="cuerpo">
-        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-weight:600; color:var(--cyan)">${esc(x.cliente)}</span><span class="k" style="color:${color}">${esc(dashTabHace_(x))}</span></div>
-        <div style="font-size:14px; margin-top:2px">${x.accion ? (x.correo ? '<span class="estatus" style="background:var(--cyan); color:#08111F">CORREO</span> ' : '<span class="estatus" style="background:var(--amber); color:#08111F">TU ACCIÓN</span> ') : ''}${esc(titulo)}</div>
-        <div class="k">${esc(x.folio)} · ${esc(x.tipo)} · paso ${x.nPaso} de ${x.nTot} · faltan ${x.nPend}${x.quien ? ' · ' + (x.quien === 'cesar' ? 'César' : 'Lucero') : ''}</div>
-      </div></div>`;
-    }).join('') : `<div class="vacio-panel">${L.length ? 'Nada coincide con el filtro.' : 'No hay trámites en curso.'}</div>`}
+    ${G.map(grupo).join('') || `<div class="vacio-panel">${total ? 'Nada en este grupo.' : 'No hay acciones pendientes.'}</div>`}
     <div class="k" style="padding:8px 14px">Busca un cliente arriba para ver su ficha.</div>`;
+  if($('trmSegTxt')) $('trmSegTxt').value = previo;
 }
-$('dashContenido').addEventListener('click', e=>{
+$('dashContenido').addEventListener('click', async e=>{
   if(CLI || DASH_TEL) return;
   const c = e.target.closest('[data-tcas]'); if(c){ DASH_TAB_M_.cas = DASH_TAB_M_.cas === c.dataset.tcas ? '' : c.dataset.tcas; dashTabMovilPintar_(); return; }
-  const f = e.target.closest('[data-tfil]'); if(f){ DASH_TAB_M_.filtro = f.dataset.tfil; dashTabMovilPintar_(); return; }
   if(e.target.closest('#dashCorreosBtn')){ correosAbrir_(); return; }
+  const sg = e.target.closest('[data-seg]'); if(sg){ const a = DASH_TAB_M_.lista[Number(sg.dataset.seg)]; DASH_TAB_M_.anotar = a.folio + '|' + a.base; if($('trmSegTxt')) $('trmSegTxt').value = ''; dashTabMovilPintar_(); if($('trmSegTxt')) $('trmSegTxt').focus(); return; }
+  const ok = e.target.closest('[data-seg-ok]');
+  if(ok){
+    const a = DASH_TAB_M_.lista[Number(ok.dataset.segOk)], txt = $('trmSegTxt').value.replace(/\s+/g, ' ').trim() || 'se dio seguimiento'; ok.disabled = true;
+    try{ await trmPasosEnviar_([{ folioTramite: a.folio, paso: 'nota', accion: 'NOTA', etiqueta: `Seguimiento · ${a.etiqueta}: ${txt}` }]); DASH_TAB_M_.anotar = ''; notificar(`${a.folio}: seguimiento anotado.`, 'ok'); }
+    catch(err){ ok.disabled = false; notificar('No se pudo anotar el seguimiento: ' + err.message, 'error'); return; }
+    dashTabMovilPintar_(); return;
+  }
+  if(e.target.closest('[data-seg-caja]')) return;
   const it = e.target.closest('[data-tab-i]'); if(!it) return;
   const x = DASH_TAB_M_.lista[Number(it.dataset.tabI)]; if(!x) return;
   irA('tramites'); trmAbrir_(x.folio);
 });
-['trm', 'correos', 'master'].forEach(k=> alCargar_(k, ()=>{ if(VISTA === 'dashboard' && !CLI && !DASH_TEL) dashTabMovilPintar_(); }));
+// 25DICV2-MOVIL (2026-12-25, a petición de César, #484): se pinta DESPUÉS de los demás avisos de carga (índices de Master y activaciones); antes contaba de menos al abrir
+['trm', 'correos', 'master', 'cot'].forEach(k=> alCargar_(k, ()=> setTimeout(()=>{ if(VISTA === 'dashboard' && !CLI && !DASH_TEL) dashTabMovilPintar_(); }, 0)));
 
 /* ===== Correos de Telcel en el móvil (04NOVV3-MOVIL, 2026-11-04, a petición de César, #162 fase 2, P42) =====
    Los pendientes que trae Apps Script (getCorreosTelcel), con su texto y adjuntos. «Aceptar» en ESCALADA y AUTORIZADA de renovación
@@ -1754,6 +1758,7 @@ const TRM_PASOS_N_ = [
   { base:'eqsol',  auto:true, noMasivo:true, t:'EQUIPOS SOLICITADOS', legado:[] },
   { base:'aut',    abre:true, est:'AUTORIZADA', noMasivo:true, t:'AUTORIZADA', legado:['aut'] },
   { base:'imei',   auto:true, abre:true, t:'IMEI / ICCID', legado:['imei'] },
+  { base:'idcop',  auto:true, soloPort:true, noMasivo:true, t:'ID PORTABILIDAD (IDCOP)', legado:[] },   // 14DICV14 (#388): solo trámites con líneas TR = P
   { base:'actenv', abre:true, est:'ACTIVACION ENVIADA', noMasivo:true, t:'ACTIVACIÓN', legado:[] },   // 21OCTV8 (#40 P99–P101)
   { base:'act',    auto:true, abre:true, est:'ACTIVADA', t:'DATOS DE ACTIVACIÓN', legado:['act'] },
   { base:'fact',   abre:true, est:'FACTURADA', t:'FACTURADA', legado:['fact'] },
@@ -1795,6 +1800,7 @@ const TRM_PASO_AUTO_TXT_ = {
   cot:'al aceptar la cotización', seclie:'al capturar el folio SECLIENTE (clic en el paso)', eqsol:'al marcar el envío de la solicitud',
   imei:'al cargar los IMEI / ICCID que le tocan a cada línea (clic en el paso abre la ventana de carga)', act:'al cargar el reporte de activación de todas las líneas nuevas (clic en el paso)',
   conf:'al pegar la confirmación de renovación de Telcel (clic en el paso)', aprob:'cuando Telcel aprueba el expediente de cada línea nueva (ESTATUS NUEVAS: ET = F)',
+  idcop:'al capturar el IDCOP y la FECHA DE PORTABILIDAD de todas las líneas de portabilidad (en este renglón o con doble clic en la tabla de líneas)',   // 14DICV14 (#388)
   compl:'cuando todas las líneas están pagadas (EC = P, marcadas por César en Comisiones)'   // 22OCTV6 (#67)
 };
 const TRM_ESTATUS_V1_ = ['INICIAL', 'ENVIADA', 'AUTORIZADA', 'ACTIVACIÓN', 'FACTURADA', 'APLICADA', 'EN PAGO', 'RECOLECCIÓN', 'EQUIPOS ENTREGADOS', 'ARMADO EXPEDIENTE', 'EXPEDIENTE ENTREGADO', 'COMPLETADO'];
@@ -1877,6 +1883,7 @@ function trmComPagada_(fila){ return String(fila[COL_IDX['EC']] || '').trim().to
 function trmPaperless_(t){ const rec = trmPasoRegistroDe_(t, trmPasoDef_('n.contr')); return !!(rec && /PAPERLESS/.test(rec.NOTA || '')); }
 function trmPasoAutoHecho_(p, t, r){
   if(p.base === 'cot') return true;
+  if(p.base === 'idcop') return trmPortLineas_(r).length > 0 && trmPortFaltan_(r).length === 0;   // 14DICV14 (#388)
   if(p.base === 'seclie') return !!String(t.SECLIENTE || '').trim();
   const vivas = trmLineasDe_(r, p.tipo);
   if(!vivas.length) return false;
@@ -1893,9 +1900,11 @@ function trmPasos_(t, r){
   const masivo = trmEsMasivo_(t);
   const legado = trmEstatusLegado_(t), iLeg = TRM_ESTATUS_V1_.indexOf(legado);
   const listas = [];
+  // 14DICV14 (#388): ID PORTABILIDAD solo con líneas de portabilidad; un COMPLETADA no lo gana (no se toca) salvo que ya lo tuviera registrado
+  const conPort = trmPortLineas_(r).length > 0 && (trmEstatusActual_(t) !== 'COMPLETADA' || (t.pasos || []).some(x=> x.PASO === 'n.idcop'));
   [['N', TRM_PASOS_N_, hasN], ['R', TRM_PASOS_R_, hasR]].forEach(([tipo, cat, aplica])=>{
     if(!aplica) return;
-    const lista = (masivo ? TRM_PASOS_MASIVO_[tipo] : cat).map((p, i)=>{   // 21OCTV8 (#26b P83): masivos con su propio checklist
+    const lista = (masivo ? TRM_PASOS_MASIVO_[tipo] : cat.filter(p=> !p.soloPort || conPort)).map((p, i)=>{   // 21OCTV8 (#26b P83): masivos con su propio checklist
       const rec = trmPasoRegistroDe_(t, p);
       let hecho = false, origen = '', fecha = '';
       if(rec) hecho = true;
@@ -1919,6 +1928,8 @@ function trmPasos_(t, r){
     // ESCALADA (P84): en trámites anteriores se da por hecha si AUTORIZADA ya está hecha, con su fecha y la nota "trámite anterior".
     const es = lista.find(x=> x.p.base === 'escal'), au = lista.find(x=> x.p.base === 'aut');
     if(es && !es.hecho && au && au.hecho && (au.origen || au.legadoRec)){ es.hecho = true; es.fecha = au.fecha; es.origen = 'historial'; es.nota = 'trámite anterior'; }
+    // 14DICV14 (#388): trámite que ya pasó por ACTIVACIÓN sin el IDCOP: el sub paso se ve pendiente (con aviso) pero no cuenta como «paso que sigue»
+    { const ip = lista.find(x=> x.p.base === 'idcop'); if(ip && !ip.hecho && lista.some(x=> x.i > ip.i && x.hecho && ['actenv', 'act'].includes(x.p.base))) ip.tardio = true; }
     // 24DICV3 (#474): SIM DAT con todas las líneas libres: IMEI / ICCID queda pendiente sin detener el trámite (se llena con el reporte de activación)
     { const im = lista.find(x=> x.p.id === 'n.imei'); if(im && !im.hecho && trmSimDatTodas_(t, r)) im.tardio = im.simDat = true; }
     listas.push({ tipo, lista });
@@ -1927,7 +1938,7 @@ function trmPasos_(t, r){
 }
 function trmEstatusDeLista_(lista){
   let e = 'COTIZACION VALIDADA';
-  lista.forEach(x=>{ if(x.hecho && x.p.est) e = x.p.est; });
+  lista.forEach(x=>{ if(x.hecho && !x.na && x.p.est) e = x.p.est; });   // 25DICV2 (2026-12-25, a petición de César, #486): un paso en NO APLICA no adelanta el estatus
   return e;
 }
 function trmEstatusDePasos_(P){
@@ -1935,7 +1946,7 @@ function trmEstatusDePasos_(P){
   return listas.map(l=> trmEstatusDeLista_(l.lista)).reduce((a, e)=> TRM_ESTATUS.indexOf(e) < TRM_ESTATUS.indexOf(a) ? e : a, 'COMPLETADA');
 }
 function trmEstatusSimulado_(P, x, hecho){
-  return trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> y === x ? Object.assign({}, y, { hecho }) : y) })) });
+  return trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> y === x ? Object.assign({}, y, { hecho, na: false }) : y) })) });
 }
 const TRM_ESTATUS_MASIVO_ = ['COTIZACION VALIDADA', 'CONTRATO GENERADO', 'FACTURADA', 'ACTIVADA', 'RENOVACION APLICADA', 'COMPLETADA'];
 function trmEstIdx_(t, e){ return trmEsMasivo_(t) && TRM_ESTATUS_MASIVO_.includes(e) ? TRM_ESTATUS_MASIVO_.indexOf(e) : TRM_ESTATUS.indexOf(e); }
@@ -2013,6 +2024,7 @@ function trmPasosFaltan_(P, x){
 function trmPasoNoDesmarcable_(t, P, x){
   if(trmEstatusActual_(t) === 'CANCELADO') return 'El trámite está cancelado.';
   if(x.p.base === 'seclie') return 'SECLIENTE MC no se desmarca: se corrige abriéndolo otra vez.';
+  if(x.p.base === 'idcop') return 'Se marca y se desmarca solo con los datos: corrige o borra el IDCOP o la FECHA DE PORTABILIDAD de la línea.';   // 14DICV14 (#388)
   if(trmPagoNaBloqueado_(x) && /desde el inicio/.test(String(x.nota || ''))) return TRM_PAGO_NA_MOTIVO_;   // 17NOVV1 (#206 P2): bloqueado
   if(x.porSol) return 'Se marca solo al marcar ENVÍO SOLICITUD: desmarca ese paso.';
   if(x.origen && !x.rec) return 'Viene del checklist anterior; no tiene registro que desmarcar.';
@@ -2025,7 +2037,7 @@ function trmPasoNoDesmarcable_(t, P, x){
 }
 function trmPasoCascada_(P, x){
   const L = (P.listas.find(l=> l.lista.includes(x)) || { lista: [] }).lista;
-  const desp = L.filter(y=> y.i > x.i && y.hecho);
+  const desp = L.filter(y=> y.i > x.i && y.hecho && y.p.base !== 'idcop');   // 14DICV14 (#388): depende solo de sus datos, no del orden
   const porDato = y=> y.p.auto && (!y.rec || y.rec.ACCION === 'AUTO') && !y.porSol;
   return { cascada: desp.filter(y=> !porDato(y) && y.rec && !y.legadoRec), bloquea: desp.filter(porDato) };
 }
@@ -2051,12 +2063,11 @@ function nexusFechaHoraTxt_(s){
 function trmPasoItem_(t, r, P, x, fechaPaso, nota, extra){
   const fols = trmLineasDe_(r, x.tipo).map(trmFolDe_).filter(Boolean);
   let estatusNuevo = '';
-  if(x.p.est){ estatusNuevo = trmEstatusSimulado_(P, x, true); if(estatusNuevo === trmEstatusActual_(t)) estatusNuevo = ''; }
+  if(x.p.est && !(extra && extra.accion === 'NO APLICA')){ estatusNuevo = trmEstatusSimulado_(P, x, true); if(estatusNuevo === trmEstatusActual_(t)) estatusNuevo = ''; }   // 25DICV2 (#486): NO APLICA no mueve el estatus
   const item = Object.assign({ folioTramite: t['FOLIO TRAMITE'], paso: x.p.id, etiqueta: x.etiqueta + (P.listas.length > 1 ? (x.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : ''), accion: 'MARCADO', fechaPaso, nota, estatusNuevo }, extra || {});
-  // 15DICV3 (2026-12-15, a petición de César, #396 P299 A): igual que el escritorio (#330): se marca directo y, si faltan pasos previos, queda
-  // en la nota «marcado sin pasos previos: …» (TRAMITES PASOS e HISTORIAL) y sale un aviso que no bloquea. Antes el móvil bloqueaba o pedía motivo.
+  // 08DICV4 (2026-12-08, a petición de César, #330 P153 C / P154 A / P155 A): se marca directo; si faltan pasos previos queda en la nota (BITÁCORA) y, ya guardado, sale un aviso que no bloquea.
   if(item.accion === 'MARCADO' || item.accion === 'NO APLICA'){
-    const falt = trmPasosFaltan_(P, x);
+    const falt = trmPasosFaltan_(P, x).filter(n=> !(x.p.base === 'expent' && n === 'CONTRATO FIRMADO'));   // 25DICV2 (#483): el servidor marca la firma junto con el expediente entregado
     if(falt.length){
       if(!/sin pasos previos/i.test(String(item.nota || ''))) item.nota = ['marcado sin pasos previos: ' + falt.join(', '), item.nota].filter(Boolean).join(' · ');
       Object.defineProperty(item, '_sinPrevios', { value: falt, enumerable: false });   // no viaja al servidor
@@ -2075,9 +2086,10 @@ function trmDiasEntre_(a, b){
   const d0 = new Date(a.getFullYear(), a.getMonth(), a.getDate()), d1 = new Date(b.getFullYear(), b.getMonth(), b.getDate());
   return Math.round((d1 - d0) / 86400000);
 }
-const DASH_TAB_NUESTROS_ = ['sol', 'seclie', 'actenv', 'recol', 'entreg', 'contr', 'exparm', 'expent'];
+const DASH_TAB_NUESTROS_ = ['sol', 'seclie', 'idcop', 'actenv', 'recol', 'entreg', 'contr', 'exparm', 'expent'];   // 14DICV14 (#388): + idcop
 function dashTabLado_(x, masivo){
   const b = x.p.base;
+  if(b === 'idcop' && x.tardio) return null;   // 14DICV14 (#388): ya se activó sin el IDCOP: no es «tu acción»
   if(b === 'cot' || (b === 'eqsol' && x.tipo === 'N')) return null;   // se marcan solos
   if(b === 'eqsol' && x.tipo === 'R') return 'espera';   // 17NOVV1 (#209)
   if(b === 'act') return masivo ? 'nuestra' : 'espera';   // masivo: se carga el reporte / confirmación
@@ -2085,65 +2097,6 @@ function dashTabLado_(x, masivo){
   return DASH_TAB_NUESTROS_.includes(b) ? 'nuestra' : 'espera';
 }
 function dashTabFecha_(v){ if(!v) return null; if(v instanceof Date) return isNaN(v) ? null : v; const f = trmFechaDe_(v); if(f) return f; const d = new Date(v); return isNaN(d) ? null : d; }
-function dashTabQuien_(nombre){ const n = clientesNormalizaTexto(nombre || ''); return /CESAR/i.test(n) ? 'cesar' : /LUCERO/i.test(n) ? 'lucero' : ''; }
-function dashTabModelo_(){
-  const hoy = new Date(), out = [];
-  (TRAMITES_DATA || []).forEach(t=>{
-    const est = trmEstatusActual_(t); if(est === 'CANCELADO' || est === 'COMPLETADA') return;
-    let r, P; try{ r = trmResumen_(t); P = trmPasos_(t, r); }catch(e){ return; }
-    const masivo = P.masivo, folio = t['FOLIO TRAMITE'];
-    const cons = P.lista.filter(x=> dashTabLado_(x, masivo));
-    const pend = cons.filter(x=> !x.hecho && !x.na);
-    if(!pend.length) return;
-    // siguiente paso de cada checklist (Nuevas / Renovación); si alguno es nuestro, manda ese
-    // 17NOVV1 (2026-11-17, a petición de César, #209 P13 B + P14 A): con AUTORIZADA ya marcada en esa lista, cuenta el primer paso
-    // pendiente NUESTRO aunque antes haya uno en espera (Facturada, Factura pagada, Contrato firmado…); antes de Autorizada decide
-    // solo el siguiente paso pendiente (regla de siempre).
-    const bloq = new Set();   // 19NOVV1 (#214): pasos nuestros que esperan un paso previo
-    const sig = P.listas.map(l=>{
-      const pendL = l.lista.filter(x=> dashTabLado_(x, masivo) && !x.hecho && !x.na);
-      pendL.forEach(x=>{ if(dashTabLado_(x, masivo) === 'nuestra' && dashTabPrevioFalta_(x, l.lista, masivo)) bloq.add(x); });
-      const aut = l.lista.find(x=> x.p.base === 'aut');
-      if(aut && (aut.hecho || aut.na)){
-        const libre = pendL.find(x=> dashTabLado_(x, masivo) === 'nuestra' && !bloq.has(x)); if(libre) return libre;
-        const b1 = pendL.find(x=> bloq.has(x)); if(b1) return dashTabPrevioFalta_(b1, l.lista, masivo) || pendL[0];   // 19NOVV1 (#214): «Esperando» el previo
-        return pendL[0];
-      }
-      return pendL[0] && bloq.has(pendL[0]) ? (dashTabPrevioFalta_(pendL[0], l.lista, masivo) || pendL[0]) : pendL[0];
-    }).filter(Boolean);
-    const actual = sig.find(x=> dashTabLado_(x, masivo) === 'nuestra' && !bloq.has(x)) || sig[0];
-    const completo = trmTramiteCompleto_(t, P);   // 24NOVV1 (#259): un trámite completo ya no muestra correos por revisar
-    const correos = completo ? [] : (TRM_CORREOS || []).filter(c=> c.ESTADO === 'PENDIENTE' && trmCorreoDelTramite_(c, folio) && dashTabCorreoCuenta_(c, P));   // 06NOVV1 (#176): solo los ligados por número / ticket / a mano y del tipo del trámite · 18NOVV1 (#212)
-    const correo = correos[correos.length - 1] || null;
-    const accion = (dashTabLado_(actual, masivo) === 'nuestra' && !bloq.has(actual)) || !!correo;
-    // último movimiento: el registro más reciente de sus pasos o el cambio de estatus
-    let ult = dashTabFecha_(t['FECHA ESTATUS']) || dashTabFecha_(t.FECHA), quien = '';
-    (t.pasos || []).forEach(p=>{ const f = dashTabFecha_(p.REGISTRO) || dashTabFecha_(p['FECHA PASO']); if(f && (!ult || f > ult)) ult = f; });
-    const ultPaso = (t.pasos || []).slice().sort((a, b)=> (dashTabFecha_(a.REGISTRO) || 0) - (dashTabFecha_(b.REGISTRO) || 0)).pop();
-    if(ultPaso) quien = dashTabQuien_(ultPaso.USUARIO);
-    if(String(t.RESPONSABLE || '').trim()) quien = dashTabQuien_(t.RESPONSABLE);   // 04NOVV3 (#162 P41 A): manda el responsable asignado
-    const fCorreo = correo ? trmFechaDe_(correo['FECHA CORREO']) : null;
-    const ref = accion && fCorreo && (!ult || fCorreo > ult) ? fCorreo : ult;
-    const dias = ref ? Math.max(0, trmDiasEntre_(ref, hoy)) : 0;
-    // Telcel pasó su plazo: EXPEDIENTE APROBADO a los 15 días de EXPEDIENTE ENTREGADO
-    const xEnt = actual && actual.p.base === 'aprob' ? P.lista.find(y=> y.tipo === actual.tipo && y.p.base === 'expent' && y.hecho) : null;
-    const diasEnt = xEnt ? trmDiasEntre_(dashTabFecha_(xEnt.fecha), hoy) : null;
-    const rojo = (accion && dias > 5) || (diasEnt != null && diasEnt > 15);
-    const c = r.conteo || {};
-    const tipo = masivo ? 'Masivo' : [(c.N || c.M) ? 'Nueva' : '', c.P ? 'Portabilidad' : '', c.R ? 'Renovación' : ''].filter(Boolean).join(' + ') || 'Nueva';
-    const hechos = cons.filter(x=> x.hecho || x.na).length;
-    out.push({ t, folio, cliente: trmClienteCorto_(t.CLIENTE) || t.CLIENTE || '', tipo, actual, accion, correo, rojo, dias, diasEnt, quien, ref, bloq, completo,
-      pend, nPend: pend.length, nTot: cons.length, nPaso: hechos + 1, minCorreo: fCorreo ? Math.max(0, Math.round((hoy - fCorreo) / 60000)) : null });
-  });
-  const acc = out.filter(x=> x.accion).sort((a, b)=> (a.ref ? a.ref.getTime() : 0) - (b.ref ? b.ref.getTime() : 0));
-  const esp = out.filter(x=> !x.accion).sort((a, b)=> b.nPend - a.nPend || b.dias - a.dias);
-  return acc.concat(esp);
-}
-function dashTabHace_(x){
-  if(x.correo && x.minCorreo != null && x.accion){ const m = x.minCorreo; return m < 60 ? `Hace ${m} min` : m < 1440 ? `Hace ${Math.round(m / 60)} h` : `Hace ${Math.round(m / 1440)} día(s)`; }
-  if(x.diasEnt != null && x.diasEnt > 15) return `Entregado hace ${x.diasEnt} días`;
-  return x.dias ? (x.rojo ? `Detenido ${x.dias} días` : `${x.dias} día(s) sin avance`) : 'Hoy';
-}
 function trmCorreoNombrePaso_(tipo){ if(tipo === 'SIN CLASIFICAR' || tipo === 'ERROR DE LECTURA') return tipo; if(tipo === 'INFO') return 'INFORMATIVO'; return tipo === 'AUTORIZADA' ? 'AUTORIZADA' : tipo === 'ESCALADA' ? 'ESCALADA PARA AUTORIZACIÓN' : tipo === 'RENOVACION' ? 'RENOVACIÓN APLICADA' : 'FACTURADA'; }
 function trmCorreoNotaAuto_(id){
   if(!id) return '';
@@ -2380,10 +2333,10 @@ function trmCorreoSuperado_(c){
   (P.listas || [{ lista: P.lista }]).forEach(l=> l.lista.forEach((y, i)=>{ if(y.p.base === base && !y.hecho && !y.na && deTipo(y)) pend.push(l.lista.slice(i + 1).some(z=> z.hecho && !z.na)); }));
   return pend.length > 0 && pend.every(Boolean);
 }
-const DASH_TAB_PREVIOS_ = { actenv: ['imei'], recol: ['imei', 'fact'], entreg: ['imei', 'fact'], contr: ['imei'], exparm: ['imei', 'firma'], expent: ['imei', 'firma', 'exparm'] };
+const DASH_TAB_PREVIOS_ = { actenv: ['imei'], recol: ['imei', 'fact', 'pago'], entreg: ['imei', 'fact', 'recol'], contr: ['imei'], exparm: ['imei', 'contr', 'firma'], expent: ['imei', 'firma', 'exparm'] };   // 25DICV2 (#484): + pago en RECOLECCIÓN, + recolección en ENTREGADOS, + contrato en EXPEDIENTE
 function dashTabPrevioFalta_(x, lista, masivo){
   if(masivo || !x || !x.p) return null;
-  const prev = (DASH_TAB_PREVIOS_[x.p.base] || []).concat(x.tipo === 'N' && x.p.base === 'contr' ? ['act'] : []);
+  const prev = (DASH_TAB_PREVIOS_[x.p.base] || []).concat(x.p.base === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : []);
   if(!prev.length) return null;
   const falta = lista.filter(y=> y.tipo === x.tipo && prev.includes(y.p.base) && !y.hecho && !y.na);
   return falta.length ? falta.sort((a, b)=> lista.indexOf(a) - lista.indexOf(b))[0] : null;
@@ -2391,12 +2344,14 @@ function dashTabPrevioFalta_(x, lista, masivo){
 function trmPasoPendiente_(t, r){
   let P; try{ P = trmPasos_(t, r || trmResumen_(t)); }catch(e){ return null; }
   const ls = ((P.listas && P.listas.length) ? P.listas : [{ lista: P.lista }]).map(l=>{
-    const L = l.lista || [], pend = L.filter(x=> !x.hecho && !x.na);
+    const L = l.lista || [], pend = L.filter(x=> !x.hecho && !x.na && !x.tardio);   // 14DICV14 (#388): sin el IDCOP tardío
     return { pend, avance: L.length ? (L.length - pend.length) / L.length : 1 };
   }).filter(x=> x.pend.length);
   if(!ls.length) return { etiqueta: 'COMPLETADA', completo: true };
   ls.sort((a, b)=> a.avance - b.avance);
-  return { etiqueta: ls[0].pend[0].etiqueta, x: ls[0].pend[0] };
+  // 25DICV2 (#486): etiqueta = nombre pendiente (POR… / EN…); anterior = el nombre en pasado (para la búsqueda)
+  const x = ls[0].pend[0], etiqueta = trmNombrePend_(x, t);
+  return { etiqueta, anterior: x.etiqueta, todas: ls.map(l=> trmNombrePend_(l.pend[0], t)), anteriores: ls.map(l=> l.pend[0].etiqueta), nuestra: /^POR /.test(etiqueta), x };
 }
 const TRM_PAGO_NA_NOTA_ = 'AUTOMÁTICO (flujo): NO APLICA · sin pago: ';
 function trmPagoNaBloqueado_(x){ return !!(x && x.p && x.p.base === 'pago' && x.na && String(x.nota || '').indexOf(TRM_PAGO_NA_NOTA_) === 0); }
@@ -2615,6 +2570,7 @@ function facParsear_(lineas, archivo, items){
   const mPl = /\b(\d{1,2})\s+MESES\s+ARRENDAMIENTO/i.exec(t);
   if(mPl) f.PLAZO = Number(mPl[1]);
   f.ICCID = Array.from(new Set(t.match(/\b8952\d{15,16}\b/g) || []));
+  f.SERIES = Array.from(new Set(t.match(/\b(\d{15}|\d{10})\b/g) || []));   // 24DICV1 (#467): IMEI y números, solo para saber de qué lista es la factura
   // Resumen (página 2): etiqueta en un renglón y el importe en el siguiente renglón que empieza con "$".
   const valorTras = re=>{
     const its = items || [];
@@ -2870,6 +2826,117 @@ async function trmFactAplicar_(t, tipo, facturas, correos, fechaPaso, c, malos, 
     if(motivo && xp && !xp.hecho) await trmPasosEnviar_([trmPasoItem_(t, r2, P2, xp, fechaPaso, TRM_PAGO_NA_NOTA_ + motivo, { accion:'NO APLICA' })]); }
   return g;
 }
+// 25DICV2 (2026-12-25, a petición de César, #484 y #486): nombres pendientes, IDCOP y seguimiento, copiados del escritorio
+function trmPortLineas_(r){ return ((r && r.lineas) || []).filter(x=> x.fila && !x.cancelada && x.tr === 'P'); }
+function trmPortVal_(x, c){ const i = COL_IDX[c]; const v = i == null || !x || !x.fila ? '' : x.fila[i]; return String(v == null ? '' : v).trim(); }
+function trmPortFechaOk_(s){
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim()); if(!m) return '';
+  const d = new Date(+m[3], +m[2] - 1, +m[1]);
+  if(d.getFullYear() !== +m[3] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[1]) return '';
+  return String(+m[1]).padStart(2, '0') + '/' + String(+m[2]).padStart(2, '0') + '/' + m[3];
+}
+function trmPortFaltan_(r){ return trmPortLineas_(r).filter(x=> !trmPortVal_(x, 'IDCOP') || !trmPortFechaOk_(trmPortVal_(x, 'FECHA PORTABILIDAD NEXUS'))); }
+function trmDdMm_(d){ return d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') : ''; }
+const TRM_PEND_ = { cot:'POR VALIDAR COTIZACIÓN', seclie:'POR CAPTURAR SECLIENTE', sol:'POR ENVIAR SOLICITUD', eqsol:'EN SOLICITUD DE EQUIPOS', escal:'EN ESCALAMIENTO', aut:'EN AUTORIZACIÓN', imei:'EN ESPERA DE IMEI / ICCID',
+  idcop:'POR CAPTURAR IDCOP', actenv:'POR ENVIAR ACTIVACIÓN', act:'EN ACTIVACIÓN', fact:'EN FACTURACIÓN', pago:'EN PAGO DE FACTURA', recol:'POR RECOLECTAR', entreg:'POR ENTREGAR EQUIPOS', contr:'POR GENERAR CONTRATO',
+  firma:'EN FIRMA', exparm:'POR ARMAR EXPEDIENTE', expent:'POR ENTREGAR EXPEDIENTE', aprob:'EN APROBACIÓN', conf:'EN APLICACIÓN', compl:'EN PAGO DE COMISIÓN' };
+const TRM_PEND_MAS_ = { contr:'POR CARGAR CONTRATO', fact:'POR CARGAR FACTURA', act:'POR CARGAR ACTIVACIÓN', conf:'POR CARGAR CONFIRMACIÓN' };   // masivos: los cargamos nosotros
+function trmNombrePend_(x, t){
+  const b = x.p.base, mas = trmEsMasivo_(t), n = (mas && TRM_PEND_MAS_[b]) || TRM_PEND_[b] || x.etiqueta;
+  return n + (b === 'contr' && x.tipo === 'N' && !mas && String((t && t['TIPO CONTRATO']) || '').trim().toUpperCase() === 'PAPERLESS' ? ' · PAPERLESS' : '');   // #485
+}
+function trmCorteJueves_(d){
+  if(!d) return null;
+  let dias = (4 - d.getDay() + 7) % 7;
+  if(dias === 0 && d.getHours() >= 17) dias = 7;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias);
+}
+let TRM_FERIADOS_ = [];   // dd/mm/aaaa; llegan con getTramitesData
+const TRM_SEG_PLAZO_ = { recol: 2 };   // las demás acciones: 1 día hábil
+const TRM_SEG_PREVIOS_ = { seclie:['cot'], sol:['cot'], idcop:['aut'], actenv:['aut', 'imei'], recol:['imei', 'fact', 'pago'], entreg:['recol'], exparm:['contr', 'firma'], expent:['firma', 'exparm'] };
+const TRM_SEG_ESPERA_ = { aut:{ de:'sol', N:5, R:3 }, pago:{ de:'fact', N:3, R:3 }, firma:{ de:'contr', N:3, R:3 }, aprob:{ de:'expent', N:15, R:15, naturales:true } };
+function trmDia_(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function trmHabil_(d){ const w = d.getDay(); return w !== 0 && w !== 6 && !TRM_FERIADOS_.includes(trmDdMm_(d) + '/' + d.getFullYear()); }
+function trmHabilMas_(d, n){ const x = trmDia_(d); while(n > 0){ x.setDate(x.getDate() + 1); if(trmHabil_(x)) n--; } return x; }
+function trmHabilesEntre_(a, b){ const x = trmDia_(a), f = trmDia_(b); let n = 0; while(x < f){ x.setDate(x.getDate() + 1); if(trmHabil_(x)) n++; } return n; }
+function trmSegFecha_(x, hoy){
+  const reg = x.rec ? trmFechaDe_(x.rec.REGISTRO) : null, f = trmFechaDe_(x.fecha) || reg;
+  return f && trmDia_(f) > trmDia_(hoy) ? (reg || null) : f;
+}
+function trmSegFechaAct_(t){
+  let u = null;
+  (trmVinculos.get(t['FOLIO TRAMITE']) || []).forEach(v=>{ const a = v && v.fila && TRM_ACTIVACIONES.get(String(v.fila[COL_IDX['FOL']]).trim()), f = a && trmFechaDe_(a.FECHA); if(f && (!u || f > u)) u = f; });
+  return u;
+}
+function trmSegMotivo_(x, L){
+  const de = b=> L.find(y=> y.p.base === b), b = x.p.base;
+  if(b === 'recol'){ const pg = de('pago'); return pg && pg.na ? 'No lleva pago; facturada' : 'Facturada y pagada'; }
+  if(b === 'contr'){ const fi = de('firma'); return fi && fi.hecho ? 'La firma ya está marcada' : x.tipo === 'N' ? 'Datos de activación completos' : 'Equipos entregados'; }
+  return { seclie:'Cotización aceptada', sol:'Cotización aceptada', idcop:'Autorizada', actenv:'Autorizada con IMEI / ICCID', entreg:'Equipos recolectados', exparm:'Contrato firmado', expent:'Expediente armado; antes del jueves 5:00 p. m.' }[b] || 'Ya se puede hacer';
+}
+function trmSegNota_(t, etiqueta){
+  let u = null;
+  String(t.HISTORIAL || '').split('\n').forEach(l=>{ if(l.includes('Seguimiento · ' + etiqueta + ':')){ const f = trmFechaDe_(l.trim()); if(f && (!u || f > u)) u = f; } });
+  return u;
+}
+function trmSeguimiento_(hoy){
+  hoy = hoy || new Date();
+  const acciones = [], seguir = [], corteL = [], dia = trmDia_(hoy), dias = n=> n + (n === 1 ? ' día' : ' días');
+  (TRAMITES_DATA || []).forEach(t=>{
+    const est = trmEstatusActual_(t); if(est === 'CANCELADO' || est === 'COMPLETADA') return;
+    let P; try{ P = trmPasos_(t); }catch(e){ return; }
+    if(trmTramiteCompleto_(t, P)) return;
+    const folio = t['FOLIO TRAMITE'], cliente = trmClienteCorto_(t.CLIENTE) || t.CLIENTE || '', masivo = P.masivo;
+    P.listas.forEach(l=>{
+      const L = l.lista, de = b=> L.find(y=> y.p.base === b), listo = y=> !y || y.hecho || y.na || y.tardio, hecho = b=>{ const y = de(b); return !!(y && y.hecho); };
+      if(hecho('expent') || (hecho('aprob') && hecho('aut'))) return trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir);
+      const suf = P.listas.length > 1 ? (l.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : '';
+      L.filter(x=> !x.hecho && !x.na && !x.tardio && dashTabLado_(x, masivo) === 'nuestra').forEach(x=>{
+        const b = x.p.base;
+        if(b === 'seclie' && hecho('aut')) return;
+        const prev = masivo ? L.filter(y=> y.i < x.i) : (b === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : TRM_SEG_PREVIOS_[b] || []).map(de).filter(Boolean);
+        if(!prev.every(listo)) return;
+        let desde = null; prev.forEach(y=>{ const f = trmSegFecha_(y, hoy) || (y.p.base === 'act' ? trmSegFechaAct_(t) : null); if(f && (!desde || f > desde)) desde = f; });
+        desde = desde || trmFechaDe_(t['FECHA ESTATUS']) || trmFechaDe_(t.FECHA) || hoy;
+        const plazo = TRM_SEG_PLAZO_[b] || 1; let vence = trmHabilMas_(desde, plazo);
+        if(b === 'expent'){ const c = trmCorteJueves_(desde); if(c && c < vence) vence = trmDia_(c); }
+        const estado = dia > vence ? 'vencida' : dia.getTime() === vence.getTime() ? 'pronto' : 'tiempo', ret = estado === 'vencida' ? Math.max(1, trmHabilesEntre_(vence, dia)) : 0;
+        const preguntar = b === 'contr' && x.tipo === 'N' && !masivo && !String(t['TIPO CONTRATO'] || '').trim();
+        acciones.push({ folio, cliente, paso: x.p.id, base: b, estado, dias: ret, desde, vence, plazo, preguntar, que: trmNombrePend_(x, t) + (preguntar ? ' · ¿papel o paperless?' : '') + suf,
+          nota: trmSegMotivo_(x, L) + ' · Desde ' + trmDdMm_(desde) + ' · plazo ' + dias(plazo), cuando: estado === 'vencida' ? dias(ret) + ' de retraso' : estado === 'pronto' ? 'Vence hoy' : 'Vence el ' + trmDdMm_(vence) });
+      });
+      trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir);
+      if(!masivo && hecho('firma') && de('expent')){
+        const falta = [hecho('contr') ? '' : 'contrato', 'expediente'].filter(Boolean).join(' y ');
+        corteL.push({ folio, cliente: cliente + suf, falta, paso: hecho('contr') ? (hecho('exparm') ? de('expent') : de('exparm')).p.id : de('contr').p.id });
+      }
+    });
+  });
+  const orden = { vencida: 0, pronto: 1, tiempo: 2 };
+  acciones.sort((a, b)=> orden[a.estado] - orden[b.estado] || b.dias - a.dias || a.vence - b.vence || a.folio.localeCompare(b.folio));
+  seguir.sort((a, b)=> b.dias - a.dias || a.folio.localeCompare(b.folio));
+  // Corte del jueves: de martes a jueves antes de las 5:00 p. m. (sustituye al aviso del jueves a mediodía)
+  let corte = null; const w = hoy.getDay();
+  if(corteL.length && (w === 2 || w === 3 || (w === 4 && hoy.getHours() < 17))){
+    const c = trmCorteJueves_(hoy);
+    corte = { items: corteL, titulo: 'Corte del jueves ' + c.getDate() + ', 5:00 p. m.', texto: (corteL.length === 1 ? 'Puede entrar ' : 'Pueden entrar ') + corteL.map(y=> y.cliente + ' (falta ' + y.falta + ')').join(' · ') };
+  }
+  return { acciones, seguir, corte };
+}
+function trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir){
+  if(P.masivo) return;
+  const L = l.lista, de = b=> L.find(y=> y.p.base === b);
+  Object.keys(TRM_SEG_ESPERA_).forEach(b=>{
+    const x = de(b), c = TRM_SEG_ESPERA_[b], y = de(c.de); if(!x || x.hecho || x.na || !y || !y.hecho || y.na) return;
+    const h = k=>{ const z = de(k); return !!(z && z.hecho); };
+    if(b !== 'aprob' && (h('expent') || (h('aprob') && h('aut')))) return;   // ET = F antes de autorizar (migraciones) no quita la espera de autorización
+    const desde = trmSegFecha_(y, hoy) || trmFechaDe_(t['FECHA ESTATUS']); if(!desde) return;
+    const lim = c[l.tipo], etiqueta = trmNombrePend_(x, t), nota = trmSegNota_(t, etiqueta), cuenta = d=> c.naturales ? trmDiasEntre_(d, hoy) : trmHabilesEntre_(d, hoy), pasa = n=> c.naturales ? n > lim : n >= lim;
+    const n = cuenta(desde); if(!pasa(n) || (nota && nota > desde && !pasa(cuenta(nota)))) return;
+    const ya = seguir.find(s=> s.folio === folio && s.base === b && trmDiasEntre_(s.desde, desde) === 0); if(ya) return;   // Nuevas y Renovación con la misma espera: un solo renglón
+    seguir.push({ folio, cliente, paso: x.p.id, base: b, estado: 'seguir', dias: n, desde, etiqueta, que: etiqueta, nota: (b === 'pago' || b === 'firma' ? 'Recordar al cliente' : 'Preguntar a Telcel') + ' · Desde ' + trmDdMm_(desde) + (nota ? ' · último seguimiento ' + trmDdMm_(nota) : ''), cuando: n + (n === 1 ? ' día' : ' días') + ' en espera' });
+  });
+}
 /* ===== FIN REGLAS DE PASOS ===== */
 
 // Liga cada línea del trámite con su renglón de Master: por FOL; si no, por número y cliente, nunca a un FOL menor.
@@ -2903,12 +2970,14 @@ function trmAplicables_(r){ const soloN = ['ACTIVACION ENVIADA', 'ACTIVADA', 'EX
 function trmCliente_(t){ return clienteDeTexto_(t.CLIENTE) || null; }
 function trmDias_(t){ const f = fechaObj_(t.FECHA); return f ? Math.max(0, Math.floor((Date.now() - f.getTime()) / 86400000)) : null; }
 let TRM_Q = '', TRM_DET = null;
+// 25DICV2-MOVIL (#486): también se busca por el paso pendiente, con el nombre nuevo (EN FACTURACIÓN) o el anterior (FACTURADA)
+function trmCoincidePaso_(q, t, r){ const n = norm_(q).trim(), pp = n.length >= 4 ? trmPasoPendiente_(t, r) : null; return !!pp && (pp.todas || [pp.etiqueta]).concat(pp.anteriores || []).some(s=> norm_(s).includes(n)); }
 function trmCoincide_(t, r){
   if(CLI && !mismoClienteTxt_(t.CLIENTE, CLI['CLIENTE CORTO'] || razonDe_(CLI)) && !mismoClienteTxt_(t.CLIENTE, razonDe_(CLI))) return false;
   const q = TRM_Q.trim(); if(!q) return true;
   if(esNumerico_(q)){ const n = normalizeSearch(q); return r.lineas.some(x=> String(x.l.NUMERO || (x.fila ? mv(x.fila, 'NUMERO') : '')).replace(/\D/g, '').includes(n) || String(x.l.FOL).includes(n)); }
   const cli = trmCliente_(t), pal = norm_((cli ? cli['CLIENTE CORTO'] + ' ' + razonDe_(cli) : '') + ' ' + t.CLIENTE).split(/[^A-Z0-9Ñ&]+/).filter(Boolean);
-  return norm_(q).split(/\s+/).every(tok=> pal.some(p=> p.startsWith(tok)) || norm_(t['FOLIO TRAMITE']).includes(tok) || norm_(t['FOLIO COTIZACIÓN']).includes(tok));
+  return norm_(q).split(/\s+/).every(tok=> pal.some(p=> p.startsWith(tok)) || norm_(t['FOLIO TRAMITE']).includes(tok) || norm_(t['FOLIO COTIZACIÓN']).includes(tok)) || trmCoincidePaso_(q, t, r);
 }
 function trmPintar_(){
   estadoCarga_('trmEstado', 'trm', DATA.trm.filter(t=> trmEstatus_(t) !== 'CANCELADO').length, 'trámites');
@@ -2920,7 +2989,7 @@ function trmPintar_(){
     // 21NOVV1-MOVIL (2026-11-21, a petición de César, #229): la etiqueta muestra el PASO PENDIENTE (el «siguiente», en ámbar); el estatus real no cambia
     // 16DICV6-MOVIL (#406): si lo único pendiente es COMPLETADO (falta el pago de comisión), etiqueta, riel y barra en verde, como un completado
     const pp0 = e === 'CANCELADO' ? null : trmPasoPendiente_(t), soloPago = !!(pp0 && pp0.x && pp0.x.p && pp0.x.p.base === 'compl');
-    const pp = pp0, etq = pp ? pp.etiqueta : e, colEtq = soloPago ? 'var(--green)' : pp && !pp.completo ? 'var(--amber)' : trmColor_(e), colE = soloPago ? 'var(--green)' : trmColor_(e);
+    const pp = pp0, etq = pp ? pp.etiqueta : e, colEtq = soloPago ? 'var(--green)' : pp && !pp.completo ? (pp.nuestra ? 'var(--amber)' : 'var(--cyan)') : trmColor_(e), colE = soloPago ? 'var(--green)' : trmColor_(e);
     const tipo = [r.nuevas ? `NUEVAS <b class="num">${r.nuevas}</b>` : '', r.renov ? `RENOVACIÓN <b class="num">${r.renov}</b>` : ''].filter(Boolean).join(' · ') || `<span class="k">${(t.lineas || []).length} línea(s)</span>`;
     return `<div class="renglon toque" data-folio="${esc(t['FOLIO TRAMITE'])}"><div class="riel" style="background:${colE}"></div><div class="cuerpo">
       <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><span style="font-size:15px; font-weight:600; color:var(--cyan); line-height:1.25">${esc(cli ? razonDe_(cli) : t.CLIENTE)}</span><span class="estatus" style="background:${colEtq}; color:#08111F" title="Estatus en la hoja: ${esc(e)}">${esc(etq)}</span></div>
@@ -2943,7 +3012,7 @@ function trmPintarDetalle_(){
   $('trmDetTit').textContent = (cli ? cli['CLIENTE CORTO'] : t.CLIENTE) + ' · ' + t['FOLIO TRAMITE'];
   /* 04NOVV1-MOVIL (2026-11-04, a petición de César, #162 fase 0, P40 A): el estatus ya no se cambia a mano (lo calculan los pasos, igual
      que en el escritorio: así no se desliga de TRAMITES PASOS, ET / TC ni del tablero). Se ven los pasos, la nota y el historial. */
-  const P = trmPasos_(t, r), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho && !x.simDat)).filter(Boolean);
+  const P = trmPasos_(t, r), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho && !x.tardio)).filter(Boolean);
   const pasosHTML = P.listas.map(L=>{
     const hechos = L.lista.filter(x=> x.hecho).length;
     return `<div class="pasos-cab"><span>${P.listas.length > 1 ? (L.tipo === 'N' ? 'Nuevas' : 'Renovación') : 'Pasos'}</span><span class="k">${hechos} de ${L.lista.length} hechos</span></div>`
@@ -2960,12 +3029,10 @@ function trmPintarDetalle_(){
   const hist = String(t.HISTORIAL || '').split(/\r?\n/).filter(Boolean).reverse();
   $('trmDetCuerpo').innerHTML = `
     <div class="sec"><div class="k">Estatus del trámite</div>
-      <div style="margin-top:6px">${(pp=> `<span class="estatus" style="background:${pp && !pp.completo ? 'var(--amber)' : trmColor_(e)}; color:#08111F; font-size:14px">${esc(pp ? pp.etiqueta : e)}</span>${pp && !pp.completo ? ` <span class="k">paso pendiente · estatus ${esc(e)}</span>` : ''}`)(e === 'CANCELADO' ? null : trmPasoPendiente_(t))}</div>
+      <div style="margin-top:6px">${(pp=> `<span class="estatus" style="background:${pp && !pp.completo ? (pp.nuestra ? 'var(--amber)' : 'var(--cyan)') : trmColor_(e)}; color:#08111F; font-size:14px">${esc(pp ? pp.etiqueta : e)}</span>${pp && !pp.completo ? ` <span class="k">paso pendiente · estatus ${esc(e)}</span>` : ''}`)(e === 'CANCELADO' ? null : trmPasoPendiente_(t))}</div>
       <div class="k" style="margin-top:6px">Desde ${esc(fecha_(t['FECHA ESTATUS']))}${t.SECLIENTE ? ' · SECLIENTE <span class="num">' + esc(t.SECLIENTE) + '</span>' : ''}${t.MC ? ' · MC <span class="num">' + esc(t.MC) + '</span>' : ''}</div>
       <div class="k">El estatus cambia solo al marcar los pasos.</div>
     </div>
-    <div class="sec"><div class="k">Responsable del trámite</div>
-      <select id="trmRespSel" class="resp-sel">${['', 'César Balderas', 'Lucero Hernández'].map(v=> `<option value="${esc(v)}"${String(t.RESPONSABLE || '').trim() === v ? ' selected' : ''}>${v ? esc(v) : 'Sin asignar'}</option>`).join('')}</select></div>
     <div class="pasos-lista">${pasosHTML}</div>
     <div class="sec"><div class="sec-t">Nota del trámite</div>
       <div style="display:flex; gap:8px;"><input id="trmNotaTxt" placeholder="Escribe una nota" style="flex:1; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--surface); padding:0 12px;"><button type="button" class="btn-sec" id="trmNotaBtn">Agregar</button></div>
@@ -2981,13 +3048,6 @@ function trmPintarDetalle_(){
         ${x.cancelada ? '<div class="k" style="color:var(--red)">Cancelada (ET = C)</div>' : ''}${!f ? '<div class="k" style="color:var(--amber)">No se encontró en Master</div>' : ''}
       </div></div>`; }).join('')}`;
   $('trmDetCuerpo').querySelectorAll('[data-tp]').forEach(b=> b.addEventListener('click', ()=> trmPasoAbrir_(t['FOLIO TRAMITE'], b.dataset.tp)));
-  // 04NOVV3-MOVIL (#162 P41 A): responsable del trámite (mismo campo que el escritorio)
-  $('trmRespSel').addEventListener('change', async ev=>{
-    const s = ev.target, antes = String(t.RESPONSABLE || ''); s.disabled = true;
-    try{ await post_({ action:'guardarFoliosTramite', folioTramite: t['FOLIO TRAMITE'], campo:'RESPONSABLE', valor: s.value, usuario: usuarioNombre_() }); t.RESPONSABLE = s.value; cacheSet('trm', DATA.trm); notificar(`Responsable: ${s.value || 'sin asignar'}.`, 'ok'); }
-    catch(err){ s.value = antes; notificar('No se pudo guardar el responsable: ' + err.message, 'error'); }
-    s.disabled = false;
-  });
   $('trmNotaBtn').addEventListener('click', async ()=>{
     const txt = $('trmNotaTxt').value.replace(/\s+/g, ' ').trim();
     if(txt.length < 3){ notificar('Escribe la nota.', 'aviso'); return; }
