@@ -668,7 +668,8 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
+const PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
+// Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
 // Antes: PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
 // Antes: PANEL_VERSION = '24DICV2-MOVIL';   // 24DICV2-MOVIL (2026-12-24, a petición de César): #471 facturas de trámites con Nuevas y Renovación: se comparan todas juntas y FACTURADA (y FACTURA PAGADA) se marca en las dos · #472 FACTURADA sola en masivos de línea libre · #473 ACTIVACIÓN de masivos (línea nueva, migración y portabilidad) con el texto de SISACT y el PDF de la solicitud
@@ -825,9 +826,61 @@ function estadoCarga_(el, clave, n, texto){
   e.textContent = CARGADO[clave] === 'ok' ? `${n} ${texto}` : CARGADO[clave] === 'cache' ? `${n} ${texto} (guardado) · actualizando…` : 'Conectando…';
 }
 
+/* 26DICV2-MOVIL (2026-12-26, a petición de César, #499): MPR calculado con la fecha de hoy, igual que escritorio (mprTexto_): la columna MPR de la
+   hoja ya no se lee. Solo la línea más reciente de cada número (mayor INICIO; empate, mayor FOL; sin canceladas) lo muestra; FIN = LIBRE o plazo 0
+   es «L»; sin FIN, INICIO + PL; Adendum solo si es la misma línea. El índice se arma una vez por carga de Master. */
+let MPR_IDX_ = null;
+function mprInvalidar_(){ MPR_IDX_ = null; }
+function mprNumero_(v){ const s = String(v == null ? '' : v).trim(); if(!/^[\d\s().+-]+$/.test(s)) return ''; const d = s.replace(/\D/g, ''); return d.length === 10 ? d : ''; }
+function mprFecha_(v){
+  if(v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  const s = String(v == null ? '' : v).trim(); let m;
+  if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/.exec(s))) return new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return new Date(+m[1], +m[2] - 1, +m[3]);
+  if(/^\d{5}(\.\d+)?$/.test(s)) return adendumFechaDeSerial_(+s);
+  return null;
+}
+function mprIndice_(){
+  const rows = DATA.master.rows;
+  if(MPR_IDX_ && MPR_IDX_.rows === rows && MPR_IDX_.n === rows.length) return MPR_IDX_.porNum;
+  const porNum = new Map(), clave = new Map();
+  rows.forEach(r=>{
+    if(String(mv(r, 'ET')).trim().toUpperCase() === 'C') return;
+    const n = mprNumero_(mv(r, 'NUMERO')); if(!n) return;
+    const f = mprFecha_(mv(r, 'INICIO')), t = f ? f.getTime() : -Infinity, fol = Number(mv(r, 'FOL')) || 0, a = clave.get(n);
+    if(a && (t < a.t || (t === a.t && fol <= a.fol))) return;
+    clave.set(n, { t, fol }); porNum.set(n, r);
+  });
+  MPR_IDX_ = { rows, n: rows.length, porNum };
+  return porNum;
+}
+function mprCalcular_(r){
+  const txt = c=> String(mv(r, c)).trim(), fin = txt('FIN').toUpperCase(), pl = txt('PL');
+  if(fin === 'LIBRE' || (pl !== '' && Number(pl) === 0)) return 'L';
+  let f = mprFecha_(mv(r, 'FIN'));
+  if(!f){ const ini = mprFecha_(mv(r, 'INICIO')), n = Number(pl); if(ini && n > 0){ f = new Date(ini.getTime()); f.setMonth(f.getMonth() + n); } }
+  if(f) return adMesesDesde_(f);
+  const num = mprNumero_(mv(r, 'NUMERO'));
+  if(num && DATA.adDet.length){
+    const cta = txt('CUENTA').replace(/\D/g, '');
+    const a = DATA.adDet.find(x=> String(x['TELEFONO'] || '').replace(/\D/g, '').slice(-10) === num && (!cta || !String(x['CTA'] || '').trim() || String(x['CTA']).replace(/\D/g, '') === cta));
+    if(a){
+      const fa = adendumParseFecha(a['FIN'], adOrdenFechas_(adLineas_(a['RFC'])));
+      if(fa) return adMesesDesde_(fa);
+      const s = parseFloat(a['MESES RESTANTES']); if(!isNaN(s)) return s;
+    }
+  }
+  return '';
+}
+function mprTexto_(r){
+  if(!r || String(mv(r, 'ET')).trim().toUpperCase() === 'C') return '';
+  const n = mprNumero_(mv(r, 'NUMERO'));
+  if(n && mprIndice_().get(n) !== r) return '';
+  return String(mprCalcular_(r));
+}
 /* ---------- Master: índice de columnas ---------- */
 let MI = {};
-alCargar_('master', ()=>{ MI = {}; DATA.master.headers.forEach((h, i)=> MI[String(h).trim()] = i); });
+alCargar_('master', ()=>{ mprInvalidar_(); MI = {}; DATA.master.headers.forEach((h, i)=> MI[String(h).trim()] = i); });
 const mv = (row, col)=> MI[col] == null ? '' : (row[MI[col]] == null ? '' : row[MI[col]]);
 
 /* ---------- Clientes: búsqueda igual que el escritorio (inicio de palabra o RFC) ---------- */
@@ -1157,8 +1210,8 @@ function dashPintarTelefono_(n){
   }).sort((a, b)=> (+mv(b, 'FOL') || 0) - (+mv(a, 'FOL') || 0));
   if(!filas.length){ cont.innerHTML = `<div class="vacio-panel">No hay líneas con <span class="num">${esc(n)}</span> en Master.</div>`; return; }
   const r = filas[0];
-  const mpr = String(mv(r, 'MPR')).trim(), fin = String(mv(r, 'FIN')).trim();
-  const meses = mpr !== '' ? mpr : (/LIBRE/i.test(fin) ? 'LIBRE' : (mesesHasta_(fin) ?? '—'));
+  const mpr = mprTexto_(r), fin = String(mv(r, 'FIN')).trim();   // 26DICV2-MOVIL (#499)
+  const meses = mpr === 'L' ? 'LIBRE' : (mpr || '—');
   const cliRow = clienteDeTexto_(mv(r, 'CLIENTE'));
   cont.innerHTML = `<div class="tarjeta">
     <div class="k">Cliente</div>
@@ -1534,39 +1587,91 @@ function adLineas_(rfc){ const k = norm_(rfc); return DATA.adDet.filter(r=> norm
    no leía, y caía en MESES RESTANTES guardado (foto del día del reporte). Ahora se calcula igual que escritorio: (1) FIN del Adendum en
    cualquiera de sus formatos, con el orden día/mes decidido por el lote del cliente; (2) si no hay FIN, el FIN de Master por teléfono o,
    si Master dice LIBRE, su MPR; (3) solo al final el MESES RESTANTES guardado. */
-function adFechaAd_(v, orden){
-  if(v == null || v === '') return null;
-  if(typeof v === 'number' && isFinite(v)) return new Date(Math.round((v - 25569) * 86400000));
-  const s = String(v).trim();
-  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/);
-  if(m){
-    const a = +m[1], b = +m[2], anio = m[3].length === 2 ? 2000 + +m[3] : +m[3];
-    if(a > 12) return new Date(anio, b - 1, a);
-    if(b > 12) return new Date(anio, a - 1, b);
-    return orden === 'MDY' ? new Date(anio, a - 1, b) : new Date(anio, b - 1, a);
+/* FECHAS-ADENDUM:INICIO
+   26DICV2 (2026-12-26, a petición de César, #498): lectura ÚNICA de las fechas del Adendum. El original está en Panel_Master_NEXUS_beta.html;
+   C:\NEXUS_MD\herramientas\gen_fechas_adendum.cjs lo copia a Adendum.gs (como adendumParsearFecha_) y al panel móvil. No editar las copias.
+   Se agregan: fecha con hora y zona, número de Excel guardado como texto y año de 2 dígitos también en el servidor. Lo que ya se leía no cambia. */
+function adendumFechaDeSerial_(n){ var u = new Date(Math.round((Math.floor(n) - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+function adendumParseFecha(v, orden){
+  if(v === null || v === undefined || v === '') return null;
+  if(Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? null : v;
+  if(typeof v === 'number'){
+    if(!(v >= 20000 && v <= 80000)) return null;   // un número fuera de ese rango no es fecha
+    return new Date(Math.round((v - 25569) * 86400 * 1000));
   }
-  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  var s = String(v).trim();
+  var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?:\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s?m\.?)?)?$/i);
+  if(m){
+    var a = Number(m[1]), b = Number(m[2]), anio = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    if(a > 12) return new Date(anio, b - 1, a);       // a=día, b=mes (DMY forzado)
+    if(b > 12) return new Date(anio, a - 1, b);       // a=mes, b=día (MDY forzado)
+    return (orden === 'DMY') ? new Date(anio, b - 1, a) : new Date(anio, a - 1, b);
+  }
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:Z|[+-]\d{2}:?\d{2})?)?$/i);
+  if(m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if(/^\d{5}(\.\d+)?$/.test(s) && Number(s) >= 20000 && Number(s) <= 80000) return adendumFechaDeSerial_(Number(s));
   return null;
 }
-function adOrdenFechas_(lineas){
-  for(const r of lineas) for(const c of ['INICIO', 'FIN']){
-    const m = String(r[c] || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/);
+// 'DMY' / 'MDY' según el primer valor que lo decide; '' si ninguno lo decide.
+function adendumOrdenDeValores_(valores){
+  for(var i = 0; i < valores.length; i++){
+    var m = String(valores[i] || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/);
     if(!m) continue;
-    if(+m[1] > 12) return 'DMY';
-    if(+m[2] > 12) return 'MDY';
+    if(Number(m[1]) > 12) return 'DMY';
+    if(Number(m[2]) > 12) return 'MDY';
   }
-  return 'DMY';
+  return '';
+}
+function adendumFechaDMY_(d){ var p = function(n){ return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); }
+/* Al cargar: deja INICIO y FIN de cada fila como dd/mm/aaaa. Lo que no se puede leer, o cuyo día y mes no se pueden distinguir, se deja como
+   venía y se regresa en la lista (no se adivina). «seriales» (opcional) = por fila, [número de Excel de INICIO, de FIN] de las celdas que eran fecha. */
+function adendumNormalizarFechas_(filas, iIni, iFin, iTel, seriales){
+  var textos = [], sinLeer = [];
+  var columnas = [['INICIO', iIni, 0], ['FIN', iFin, 1]];
+  var serialDe = function(k, c){ return seriales && seriales[k] && typeof seriales[k][c] === 'number' ? seriales[k][c] : null; };
+  filas.forEach(function(f, k){ columnas.forEach(function(x){ if(x[1] >= 0 && serialDe(k, x[2]) === null) textos.push(f[x[1]]); }); });
+  var orden = adendumOrdenDeValores_(textos);
+  var contrario = orden === 'DMY' ? 'MDY' : 'DMY';
+  var mezclado = orden !== '' && textos.some(function(v){ return adendumOrdenDeValores_([v]) === contrario; });
+  filas.forEach(function(f, k){
+    columnas.forEach(function(x){
+      var i = x[1]; if(i < 0) return;
+      var serial = serialDe(k, x[2]);
+      if(serial !== null){ f[i] = adendumFechaDMY_(adendumFechaDeSerial_(serial)); return; }
+      var v = f[i];
+      if(v === null || v === undefined) return;
+      var s = String(v).trim();
+      if(s === '' || /^(-+|—|LIBRE|N\/?A)$/i.test(s)) return;
+      var anota = function(motivo){ sinLeer.push({ linea: k + 1, telefono: iTel >= 0 ? String(f[iTel] || '') : '', campo: x[0], valor: s, motivo: motivo }); };
+      var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/);
+      if(m && Number(m[1]) <= 12 && Number(m[2]) <= 12 && Number(m[1]) !== Number(m[2]) && (orden === '' || mezclado)){ anota('no se sabe cuál es el día y cuál el mes'); return; }
+      var d = typeof v === 'number' ? (v >= 20000 && v <= 80000 ? adendumFechaDeSerial_(v) : null) : adendumParseFecha(v, orden || 'DMY');
+      // 31/02 o un mes 13 no son fechas
+      var iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if(d && m && !((d.getDate() === Number(m[1]) && d.getMonth() + 1 === Number(m[2])) || (d.getDate() === Number(m[2]) && d.getMonth() + 1 === Number(m[1])))) d = null;
+      if(d && iso && !(d.getDate() === Number(iso[3]) && d.getMonth() + 1 === Number(iso[2]))) d = null;
+      if(!d){ anota('no se pudo leer'); return; }
+      f[i] = adendumFechaDMY_(d);
+    });
+  });
+  return sinLeer;
+}
+/* FECHAS-ADENDUM:FIN */
+function adOrdenFechas_(lineas){
+  const valores = [];
+  for(const r of lineas) for(const c of ['INICIO', 'FIN']) valores.push(r[c]);
+  return adendumOrdenDeValores_(valores) || 'DMY';
 }
 function adMesesDesde_(f){ const hoy = new Date(); let m = (f.getFullYear() - hoy.getFullYear()) * 12 + (f.getMonth() - hoy.getMonth()); if(f.getDate() < hoy.getDate()) m--; return m; }
 function adMeses_(r, orden){
-  const f = adFechaAd_(r['FIN'], orden || 'DMY');
+  const f = adendumParseFecha(r['FIN'], orden || 'DMY');
   if(f) return adMesesDesde_(f);
   adMasterMapa_();
   const tel = String(r['TELEFONO'] || '').replace(/\D/g, '').slice(-10);
   const ms = AD_MASTER_NUM && tel ? AD_MASTER_NUM.get(tel) : null;
   if(ms){
     const fm = fechaObj_(mv(ms, 'FIN')); if(fm) return adMesesDesde_(fm);
-    const mpr = String(mv(ms, 'MPR') ?? '').trim(); if(mpr !== '' && !isNaN(Number(mpr))) return Number(mpr);
+    const linea = mprIndice_().get(tel), mpr = linea ? String(mprCalcular_(linea)) : ''; if(mpr !== '' && !isNaN(Number(mpr))) return Number(mpr);   // 26DICV2-MOVIL (#499)
   }
   const s = parseFloat(r['MESES RESTANTES']); return isNaN(s) ? null : s;
 }
@@ -3084,7 +3189,7 @@ function trmMovilAplicarResp_(res){
   });
   if((res.cambiosMaster || []).length && DATA.master.rows.length){
     const porFol = new Map(DATA.master.rows.map(f=> [String(mv(f, 'FOL')).trim(), f]));
-    res.cambiosMaster.forEach(c=>{ const f = porFol.get(String(c.fol)); if(f && MI[c.col] != null) f[MI[c.col]] = c.valor; });
+    res.cambiosMaster.forEach(c=>{ const f = porFol.get(String(c.fol)); if(f && MI[c.col] != null) f[MI[c.col]] = c.valor; }); mprInvalidar_();
     cacheSet('master', DATA.master);
   }
   cacheSet('trm', DATA.trm);
@@ -3532,7 +3637,7 @@ function masPintar_(){
   const q = MAS_Q.trim(), n = esNumerico_(q) ? normalizeSearch(q) : '';
   const lista = DATA.master.rows.filter(r=>{
     if(String(mv(r, 'MDO')).trim().toUpperCase() !== 'M' || String(mv(r, 'ET')).trim().toUpperCase() === 'C') return false;
-    const mpr = String(mv(r, 'MPR')).trim().toUpperCase();
+    const mpr = mprTexto_(r);   // 26DICV2-MOVIL (#499)
     if(MAS_F.plazo === 'cumplido' && !(mpr === 'L' || (mpr !== '' && Number(mpr) <= 3))) return false;
     if(MAS_F.plazo === 'pendiente' && !(mpr !== '' && mpr !== 'L' && Number(mpr) > 3)) return false;
     const mm = norm_(mv(r, 'MARCA') + ' ' + mv(r, 'MODELO'));
@@ -3544,9 +3649,9 @@ function masPintar_(){
     return true;
   });
   $('masLista').innerHTML = `<div class="k" style="padding:6px 14px">${lista.length} línea(s)</div>` + (lista.length ? lista.slice(0, 300).map(r=>{
-    const mpr = String(mv(r, 'MPR')).trim(), fin = String(mv(r, 'FIN')).trim();
-    const meses = mpr !== '' ? mpr : (/LIBRE/i.test(fin) ? 'L' : (mesesHasta_(fin) ?? '—'));
-    const cumplido = String(meses).toUpperCase() === 'L' || (!isNaN(Number(meses)) && Number(meses) <= 3);
+    const mpr = mprTexto_(r), fin = String(mv(r, 'FIN')).trim();
+    const meses = mpr || '—';
+    const cumplido = mpr === 'L' || (mpr !== '' && Number(mpr) <= 3);
     return `<div class="renglon"><div class="riel" style="${cumplido ? 'background:var(--green)' : ''}"></div><div class="cuerpo">
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><span class="num copiable" data-copiar="${esc(String(mv(r, 'NUMERO')).replace(/\D/g, ''))}" style="font-size:21px">${cnMNum_(r, esc(tel_(mv(r, 'NUMERO'))))}</span><span class="num" style="font-size:21px; color:${cumplido ? 'var(--green)' : 'var(--cyan)'}">${esc(meses)}<span class="k" style="font-family:Barlow"> meses</span></span></div>
       <div style="font-size:13px; color:var(--text-dim)">${esc(mv(r, 'CLIENTE'))} · ${esc(mv(r, 'PLAN') || '—')} · <span class="num">${esc(mon_(mv(r, 'RENTA')))}</span></div>
@@ -3568,7 +3673,49 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
   ({ adendum: ['adRes', 'adDet'], clientes: ['clientes'], tramites: ['trm', 'master'], tareas: ['tareas'], preciosak: ['pak', 'exist', 'run'], cotizacion: ['cot'], masivo: ['master'] }[v] || []).forEach(k=> cargar(k, true));
   if(v === 'cotizacion') Object.keys(COT_DET).forEach(k=> delete COT_DET[k]);
   notificar('Actualizando desde Google Sheets…', 'aviso');
+  nexusVersionesRevisar_(true);
 }));
+/* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
+   compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
+   NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
+var NEXUS_GS_REQUERIDOS_ = {"Adendum.gs":"2026-12-26.2","Codigo.gs":"2026-12-26.2","CorreosAutomaticos.gs":"2026-12-26.2","ValidacionComisiones.gs":"2026-12-26.2"};
+var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
+function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
+function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
+  const pub = publicadas || {}, gua = guardadas || {}, out = [];
+  const faltan = Object.keys(requeridos).filter(k=> nexusVersionNum_(pub[k]) < nexusVersionNum_(requeridos[k])).sort();
+  const panelViejo = Object.keys(pub).some(k=> nexusVersionNum_(pub[k]) > nexusVersionNum_(requeridos[k]));
+  // guardado más nuevo que lo publicado = se pegó y no se publicó «Nueva versión» (los activadores ya corren lo guardado)
+  const sinPublicar = Object.keys(gua).filter(k=> nexusVersionNum_(gua[k]) > nexusVersionNum_(pub[k]) && !faltan.includes(k)).sort();
+  if(faltan.length) out.push(esAdmin ? 'Falta publicar: ' + faltan.join(', ') : 'Hay una actualización pendiente');
+  if(sinPublicar.length && esAdmin) out.push('Guardado sin publicar (los activadores ya usan lo nuevo): ' + sinPublicar.join(', '));
+  if(panelViejo) out.push('Refresca el panel');
+  return out;
+}
+function nexusVersionesPintar_(avisos){
+  let box = document.getElementById('nexusAvisoVersiones');
+  if(!avisos.length){ if(box) box.remove(); return; }
+  if(!box){
+    box = document.createElement('div'); box.id = 'nexusAvisoVersiones'; box.setAttribute('role', 'status');
+    box.style.cssText = 'position:sticky; top:0; z-index:40; margin:8px 12px; padding:8px 12px; border-radius:10px; border:1px solid var(--amber); background:var(--surface); color:var(--amber); font-size:13px; font-weight:600; white-space:pre-line;';
+    const main = document.getElementById('mMain'); main.insertBefore(box, main.firstChild);
+  }
+  box.textContent = avisos.join('\n');
+}
+// forzar = «Actualizar»; al volver a la pestaña, cada 10 min (30 s si el aviso está puesto)
+async function nexusVersionesRevisar_(forzar){
+  if(!CURRENT_USER_KEY || !nexusSesionToken_() || !Object.keys(NEXUS_GS_REQUERIDOS_).length) return;
+  if(!forzar && Date.now() - NEXUS_GSV_ULT_ < (document.getElementById('nexusAvisoVersiones') ? 30000 : 600000)) return;
+  NEXUS_GSV_ULT_ = Date.now();
+  const turno = ++NEXUS_GSV_TURNO_;
+  let j = null;
+  try{ j = await fetch(APPS_SCRIPT_URL + '?action=getVersionesGs').then(x=> x.json()); }catch(e){ NEXUS_GSV_ULT_ = 0; return; }   // sin conexión no se avisa
+  // un servidor sin la acción = no se ha publicado nada de lo exigido
+  if(turno !== NEXUS_GSV_TURNO_ || !j || !(j.ok === true || /no reconocida/i.test(j.error || ''))) return;
+  nexusVersionesPintar_(nexusVersionesAvisos_(NEXUS_GS_REQUERIDOS_, j.publicadas, j.guardadas, CURRENT_ROLE === 'admin'));
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') nexusVersionesRevisar_(false); });
+setTimeout(()=> nexusVersionesRevisar_(false), 5000);
 function currentSession(){ try{ const raw = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY); if(!raw) return null; const s = JSON.parse(raw); return (s && s.userKey && USERS_DB[s.userKey] && s.token && Number(s.exp) > Date.now()) ? s : null; /* 18OCTV6 (#10): con token vigente */ }catch(e){ return null; } }
 function showApp(userKey){
   CURRENT_USER_KEY = userKey; CURRENT_ROLE = (USERS_DB[userKey] || {}).role || null;
