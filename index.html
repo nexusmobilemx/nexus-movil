@@ -107,6 +107,13 @@
   .plegable > summary::-webkit-details-marker{ display:none; }
   .plegable[open] > summary .flecha{ transform:rotate(180deg); }
   .btn-prim{ width:100%; height:46px; border:none; border-radius:10px; background:var(--cyan); color:#08111F; font-weight:600; font-size:15px; }
+  /* 26DICV3 (2026-12-26, a petición de César, #496): pregunta del candado de escritura */
+  #dlg-candado{ position:fixed; inset:0; z-index:200; display:none; align-items:flex-end; background:rgba(4,10,24,.72); }
+  #dlg-candado.open{ display:flex; }
+  #dlg-candado .cnd-caja{ width:100%; max-height:85%; overflow-y:auto; background:var(--surface); border-radius:14px 14px 0 0; padding:20px 16px calc(16px + var(--safe-bottom)); }
+  #dlg-candado h2{ margin:0 0 8px; font-size:18px; } #dlg-candado p{ margin:0 0 12px; color:var(--text-dim); font-size:14px; }
+  #dlg-candado ul{ margin:0 0 16px; padding-left:20px; font-size:14px; } #dlg-candado li{ margin-bottom:8px; overflow-wrap:anywhere; }
+  #dlg-candado .btn-sec{ width:100%; height:46px; margin-top:8px; }
   .btn-sec{ height:40px; padding:0 14px; border-radius:10px; border:1px solid #2B4A7A; background:transparent; color:var(--text-dim); font-size:14px; }
   .atras{ display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--ink); position:sticky; top:0; z-index:20; }
   .atras button{ width:36px; height:36px; border:none; background:transparent; color:var(--text); display:flex; align-items:center; justify-content:center; }
@@ -668,7 +675,65 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
     return intentar(0);
   };
 })();
-const PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
+/* ===== Candado de escritura (26DICV3 (2026-12-26, a petición de César, #496)): la pregunta =====
+   El servidor revisa todo el envío antes de escribir (CandadoMaster.gs). Si un dato no cuadra (número o cuenta de otro cliente, INICIO lejano, pegado
+   corrido, periodo que no corresponde) no guarda nada y regresa «confirmar»: aquí se pregunta una sola vez, todo junto, y se reenvía solo con lo
+   confirmado. En un lote se sigue desde la acción que se detuvo: lo ya guardado no se manda otra vez. Lo automático (APLICADO SOLO) nunca pregunta. */
+function candadoPreguntar_(L){
+  return new Promise(resolve=>{
+    let d = document.getElementById('dlg-candado');
+    if(!d){ d = document.createElement('div'); d.id = 'dlg-candado'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Revisa antes de guardar');
+      d.innerHTML = '<div class="cnd-caja"><h2>Revisa antes de guardar</h2><p></p><ul></ul><button type="button" class="btn-prim" data-si>Guardar así</button><button type="button" class="btn-sec" data-no>Cancelar</button></div>'; }
+    document.body.appendChild(d);
+    d.querySelector('p').textContent = (L.length === 1 ? '1 dato no cuadra' : L.length + ' datos no cuadran') + '. Todavía no se guarda. Si está bien, guárdalo así: queda anotado con tu nombre.';
+    const ul = d.querySelector('ul'); ul.textContent = '';
+    L.slice(0, 30).concat(L.length > 30 ? [{ mas: L.length - 30 }] : []).forEach(x=>{ const li = document.createElement('li'); li.textContent = x.mas ? 'Y ' + x.mas + ' más' : (/^\d+$/.test(x.fol) ? 'FOL ' + x.fol : x.fol) + ' · ' + x.campo + ' ' + (x.valor || 'vacío') + ': ' + x.motivo; ul.appendChild(li); });
+    const fin = v=>{ d.classList.remove('open'); d.onclick = d.onkeydown = null; resolve(v); };
+    d.onclick = e=>{ if(e.target.closest('[data-si]')) fin(true); else if(e.target.closest('[data-no]')) fin(false); };
+    d.onkeydown = e=>{ if(e.key === 'Escape') fin(false); };
+    d.classList.add('open'); d.querySelector('[data-no]').focus();
+  });
+}
+(function(){
+  const f0 = window.fetch;
+  let cola = Promise.resolve();   // una pregunta a la vez
+  const preguntar = L=> (cola = cola.then(()=> candadoPreguntar_(L)).catch(()=> false));
+  window.fetch = async function(url, opts){
+    const esPost = opts && String(opts.method || '').toUpperCase() === 'POST' && String(url || '').indexOf(APPS_SCRIPT_URL) === 0 && typeof opts.body === 'string';
+    let b = null; if(esPost) try{ b = JSON.parse(opts.body); }catch(e){}
+    if(!b || typeof b !== 'object' || Array.isArray(b)) return f0.apply(this, arguments);
+    const esLote = b.action === 'lote' && Array.isArray(b.acciones), acc = esLote ? b.acciones : [b];
+    const solo = acc.some(a=> a && (a.candadoSolo || (Array.isArray(a.pasos) && a.pasos.some(p=> /APLICADO SOLO/.test((p && p.nota) || '')))));
+    if(solo){ acc.forEach(a=>{ if(a) a.candadoSolo = true; }); return f0.call(this, url, Object.assign({}, opts, { body: JSON.stringify(b) })); }
+    let resp = await f0.call(this, url, opts), claves = [], hechos = [], previo = null;
+    for(let vuelta = 0; ; vuelta++){
+      const txt = await resp.clone().text().catch(()=> '');
+      if(!claves.length && txt.indexOf('"confirmar"') === -1) return resp;
+      let j = null; try{ j = JSON.parse(txt); }catch(e){ return resp; }
+      if(!j || typeof j !== 'object') return resp;
+      const enLote = esLote && Array.isArray(j.resultados);
+      if(enLote && hechos.length){ j.resultados = hechos.concat(j.resultados); if(j.paro >= 0) j.paro += hechos.length; }
+      const r = enLote ? j.resultados[j.paro] : j;
+      if(previo && r && !enLote) ['escritos', 'tramites', 'avisos', 'cambiosMaster', 'renovaciones'].forEach(k=>{ if(Array.isArray(previo[k])) r[k] = previo[k].concat(r[k] || []); });
+      const pide = r && r.ok === false && r.candado === true && Array.isArray(r.confirmar) && r.confirmar.length && vuelta < 4;
+      if(!pide || !(await preguntar(r.confirmar))){
+        if(pide){ r.cancelado = true; r.error = 'se canceló: ' + r.confirmar.length + ' dato(s) por revisar. No se guardó ese cambio.'; if(enLote) j.error = r.error; }
+        if(claves.length) (r || j).candadoClaves = claves;
+        return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type':'application/json' } });
+      }
+      claves = claves.concat(r.confirmar.map(x=> x.clave));
+      if(enLote){ hechos = j.resultados.slice(0, j.paro); b.acciones = acc.slice(j.paro); }
+      const pend = enLote ? b.acciones : [b];
+      pend.forEach(a=>{ a.candadoConfirmar = Array.from(new Set((a.candadoConfirmar || []).concat(claves))); });
+      // varios pasos en un envío: los que sí se guardaron no se repiten
+      const a0 = pend[0], ya = Array.isArray(r.escritos) ? r.escritos : [];
+      if(ya.length && Array.isArray(a0.pasos)){ previo = enLote ? null : r; a0.pasos = a0.pasos.filter(p=> !ya.some(w=> w.folio === p.folioTramite && w.paso === p.paso)); if(!a0.pasos.length) return resp; }
+      resp = await f0.call(this, url, Object.assign({}, opts, { body: JSON.stringify(b) }));
+    }
+  };
+})();
+const PANEL_VERSION = '26DICV3-MOVIL';   // 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
+// Antes: PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
 // Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
 // Antes: PANEL_VERSION = '24DICV3-MOVIL';   // 24DICV3-MOVIL (2026-12-24, a petición de César): #478 ventanas de los pasos limpias: el correo se carga solo, lo que coincide se marca solo y solo una diferencia deja un botón · #474 #475 SIM CARD DAT con check por trámite · #476 PDF de línea nueva y portabilidad en masivos · #477 los correos de Telcel se depuran solos
@@ -2510,6 +2575,7 @@ async function nexusPartidasPost_(partidas, opc){
     const body = { action:'actualizarPartidasTelcel', partidas, usuario: trmUsuario_() };
     if(opc.series) body.series = opc.series;
     if(vistos.length) body.confirmarRepetidos = vistos;
+    if(opc.solo) body.candadoSolo = true;   // 26DICV3 (#496)
     const r = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) }).then(x=> x.json());
     if(r && r.ok === true) return Object.assign(r, { vistos });
     const rep = (r && r.repetidos) || [];
@@ -3678,7 +3744,7 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
 /* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
    compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
    NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
-var NEXUS_GS_REQUERIDOS_ = {"Adendum.gs":"2026-12-26.2","Codigo.gs":"2026-12-26.2","CorreosAutomaticos.gs":"2026-12-26.2","ValidacionComisiones.gs":"2026-12-26.2"};
+var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.3","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.3","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","TramitesPanel.gs":"2026-12-27.3","ValidacionComisiones.gs":"2026-12-27.3"};
 var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
 function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
 function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
