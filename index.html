@@ -732,7 +732,7 @@ function candadoPreguntar_(L){
     }
   };
 })();
-const PANEL_VERSION = '27DICV4-MOVIL';   // 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
+const PANEL_VERSION = '28DICV1-MOVIL';   // 28DICV1-MOVIL (2026-12-28, a petición de César): #506 línea nueva masiva libre sin FACTURADA, con CONTRATO FIRMADO y EXPEDIENTE. Antes: 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
 // Antes: PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
 // Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
@@ -1967,6 +1967,8 @@ const TRM_PASOS_R_ = [
 const TRM_PASOS_ = TRM_PASOS_N_.concat(TRM_PASOS_R_);
 const TRM_PASOS_MASIVO_ = {
   N: ['cot', 'contr', 'fact', 'act', 'compl'].map(b=> TRM_PASOS_N_.find(p=> p.base === b)),
+  // 28DICV1 (2026-12-28, a petición de César, #506 P509): línea nueva masiva LIBRE: sin FACTURADA, con CONTRATO FIRMADO y los 3 pasos de expediente de Sinergia
+  N_LIBRE: ['cot', 'contr', 'firma', 'act', 'exparm', 'expent', 'aprob', 'compl'].map(b=> TRM_PASOS_N_.find(p=> p.base === b)),
   R: ['cot', 'contr', 'fact', 'conf', 'compl'].map(b=> TRM_PASOS_R_.find(p=> p.base === b))
 };
 function trmPasoDef_(id){ return TRM_PASOS_.find(p=> p.id === id) || null; }
@@ -2078,7 +2080,7 @@ function trmPasos_(t, r){
   const conPort = trmPortLineas_(r).length > 0 && (trmEstatusActual_(t) !== 'COMPLETADA' || (t.pasos || []).some(x=> x.PASO === 'n.idcop'));
   [['N', TRM_PASOS_N_, hasN], ['R', TRM_PASOS_R_, hasR]].forEach(([tipo, cat, aplica])=>{
     if(!aplica) return;
-    const lista = (masivo ? TRM_PASOS_MASIVO_[tipo] : cat.filter(p=> !p.soloPort || conPort)).map((p, i)=>{   // 21OCTV8 (#26b P83): masivos con su propio checklist
+    const lista = (masivo ? TRM_PASOS_MASIVO_[tipo === 'N' && trmMasLibreLista_(t, r) ? 'N_LIBRE' : tipo] : cat.filter(p=> !p.soloPort || conPort)).map((p, i)=>{   // 21OCTV8 (#26b P83): masivos con su propio checklist
       const rec = trmPasoRegistroDe_(t, p);
       let hecho = false, origen = '', fecha = '';
       if(rec) hecho = true;
@@ -2122,7 +2124,7 @@ function trmEstatusDePasos_(P){
 function trmEstatusSimulado_(P, x, hecho){
   return trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> y === x ? Object.assign({}, y, { hecho, na: false }) : y) })) });
 }
-const TRM_ESTATUS_MASIVO_ = ['COTIZACION VALIDADA', 'CONTRATO GENERADO', 'FACTURADA', 'ACTIVADA', 'RENOVACION APLICADA', 'COMPLETADA'];
+const TRM_ESTATUS_MASIVO_ = ['COTIZACION VALIDADA', 'CONTRATO GENERADO', 'CONTRATO FIRMADO', 'FACTURADA', 'ACTIVADA', 'RENOVACION APLICADA', 'EXPEDIENTE ARMADO', 'EXPEDIENTE ENTREGADO', 'EXPEDIENTE APROBADO', 'COMPLETADA'];   // 28DICV1 (#506): + firma y expediente (masivos libres); mismo orden en tramitesEstOrden_ (TramitesPanel.gs)
 function trmEstIdx_(t, e){ return trmEsMasivo_(t) && TRM_ESTATUS_MASIVO_.includes(e) ? TRM_ESTATUS_MASIVO_.indexOf(e) : TRM_ESTATUS.indexOf(e); }
 /* 24DICV2 (2026-12-24, a petición de César, #472, P465 A): «en planes masivos libres facturada se marca en automático porque es en $0». Libre = TODAS las líneas
    vivas con plazo 0 (escrito; vacío no cuenta), FIN LIBRE (o sin fecha) y sin equipo ni cobros; no es el nombre del plan («TELCEL LIBRE 5» a 24 meses con
@@ -2135,6 +2137,18 @@ function trmMasLibre_(t, r){
   return vivas.length > 0 && vivas.every(x=> x.fila && /^0+(\.0+)?$/.test(v(x, 'PL')) && ['', '-', 'NA', 'LIBRE'].includes(v(x, 'FIN')) && ['', '-', 'NA', 'LIBRE'].includes(v(x, 'MODELO'))
     && !trmMontoNum_(v(x, 'A FIN')) && !trmMontoNum_(v(x, 'ENGANCHE')));
 }
+/* 28DICV1 (2026-12-28, a petición de César, #506): «en líneas nuevas masivas libres quita el paso de facturada, agrega después de datos de activación un paso de
+   expediente (igual que el de sinergia) … en el paso contrato agrega el subpaso de contrato firmado». ¿Las líneas nuevas llevan esa lista? Es la regla de
+   trmMasLibre_; si Master todavía no carga (móvil), se decide con los datos de la cotización para no mostrar FACTURADA mientras tanto. */
+function trmMasLibreLista_(t, r){
+  if(!trmEsMasivo_(t)) return false;
+  const vivas = r.lineas.filter(x=> !x.cancelada); if(vivas.some(x=> x.fila)) return trmMasLibre_(t, r);
+  const v = (x, c)=> String(x.l && x.l[c] != null ? x.l[c] : '').trim().toUpperCase();
+  return vivas.length > 0 && vivas.every(x=> /^0+(\.0+)?$/.test(v(x, 'PL')) && ['', '-', 'NA', 'LIBRE'].includes(v(x, 'MODELO')) && !trmMontoNum_(v(x, 'ENGANCHE')));
+}
+// Una lista de pasos de masivo con EXPEDIENTE es la de línea nueva libre (#506); los demás masivos no lo llevan
+function trmListaMasLibre_(lista, masivo){ return !!masivo && lista.some(y=> y.p.base === 'exparm'); }
+const TRM_MAS_LIBRE_PREVIOS_ = { contr: ['cot'], act: ['contr'], exparm: ['contr', 'firma', 'act'], expent: ['firma', 'exparm'] };   // la firma no detiene DATOS DE ACTIVACIÓN; no se espera factura
 function trmMasLibreItem_(t, r, P, L){
   const xc = L.lista.find(y=> y.p.base === 'contr'), xf = L.lista.find(y=> y.p.base === 'fact');
   if(!xc || !xc.hecho || !xf || xf.hecho || !trmMasLibre_(t, r)) return null;
@@ -2192,7 +2206,7 @@ function trmPasosFaltan_(P, x){
   // escribir el motivo». CONTRATOS (Nuevas y Renovación) no tiene previos; CONTRATO FIRMADO y EXPEDIENTE siguen contando a CONTRATOS como previo.
   if(x.p.base === 'contr') return [];
   const L = P.listas.find(l=> l.lista.includes(x));
-  const paralelo = y=> x.p.base === 'contr' && (y.p.base === 'recol' || y.p.base === 'entreg');
+  const paralelo = y=> (x.p.base === 'contr' && (y.p.base === 'recol' || y.p.base === 'entreg')) || (x.p.base === 'act' && y.p.base === 'firma');   // 28DICV1 (#506): la firma no detiene DATOS DE ACTIVACIÓN
   return L ? L.lista.filter(y=> y.i < x.i && !y.hecho && y.p.est && !paralelo(y)).map(y=> y.etiqueta) : [];
 }
 function trmPasoNoDesmarcable_(t, P, x){
@@ -2211,7 +2225,8 @@ function trmPasoNoDesmarcable_(t, P, x){
 }
 function trmPasoCascada_(P, x){
   const L = (P.listas.find(l=> l.lista.includes(x)) || { lista: [] }).lista;
-  const desp = L.filter(y=> y.i > x.i && y.hecho && y.p.base !== 'idcop');   // 14DICV14 (#388): depende solo de sus datos, no del orden
+  const desp = L.filter(y=> y.i > x.i && y.hecho && y.p.base !== 'idcop' && !(x.p.base === 'firma' && y.p.base === 'act'));   // 28DICV1 (#506): DATOS DE ACTIVACIÓN no depende de la firma
+    // 14DICV14 (#388): depende solo de sus datos, no del orden
   const porDato = y=> y.p.auto && (!y.rec || y.rec.ACCION === 'AUTO') && !y.porSol;
   return { cascada: desp.filter(y=> !porDato(y) && y.rec && !y.legadoRec), bloquea: desp.filter(porDato) };
 }
@@ -2509,8 +2524,9 @@ function trmCorreoSuperado_(c){
 }
 const DASH_TAB_PREVIOS_ = { actenv: ['imei'], recol: ['imei', 'fact', 'pago'], entreg: ['imei', 'fact', 'recol'], contr: ['imei'], exparm: ['imei', 'contr', 'firma'], expent: ['imei', 'firma', 'exparm'] };   // 25DICV2 (#484): + pago en RECOLECCIÓN, + recolección en ENTREGADOS, + contrato en EXPEDIENTE
 function dashTabPrevioFalta_(x, lista, masivo){
-  if(masivo || !x || !x.p) return null;
-  const prev = (DASH_TAB_PREVIOS_[x.p.base] || []).concat(x.p.base === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : []);
+  if(!x || !x.p) return null;
+  const libre = trmListaMasLibre_(lista, masivo); if(masivo && !libre) return null;
+  const prev = libre ? TRM_MAS_LIBRE_PREVIOS_[x.p.base] || [] : (DASH_TAB_PREVIOS_[x.p.base] || []).concat(x.p.base === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : []);   // 28DICV1 (#506)
   if(!prev.length) return null;
   const falta = lista.filter(y=> y.tipo === x.tipo && prev.includes(y.p.base) && !y.hecho && !y.na);
   return falta.length ? falta.sort((a, b)=> lista.indexOf(a) - lista.indexOf(b))[0] : null;
@@ -3045,6 +3061,7 @@ function trmSegFechaAct_(t){
 }
 function trmSegMotivo_(x, L){
   const de = b=> L.find(y=> y.p.base === b), b = x.p.base;
+  if(!de('sol') && de('exparm')){ const m = { contr: 'Cotización aceptada', act: 'Contrato cargado', exparm: 'Contrato firmado y datos de activación' }[b]; if(m) return m; }   // 28DICV1 (#506): masivo de línea libre
   if(b === 'recol'){ const pg = de('pago'); return pg && pg.na ? 'No lleva pago; facturada' : 'Facturada y pagada'; }
   if(b === 'contr'){ const fi = de('firma'); return fi && fi.hecho ? 'La firma ya está marcada' : x.tipo === 'N' ? 'Datos de activación completos' : 'Equipos entregados'; }
   return { seclie:'Cotización aceptada', sol:'Cotización aceptada', idcop:'Autorizada', actenv:'Autorizada con IMEI / ICCID', entreg:'Equipos recolectados', exparm:'Contrato firmado', expent:'Expediente armado; antes del jueves 5:00 p. m.' }[b] || 'Ya se puede hacer';
@@ -3092,13 +3109,13 @@ function trmSeguimiento_(hoy, extras){
     if(trmTramiteCompleto_(t, P)) return;
     const folio = t['FOLIO TRAMITE'], cliente = trmClienteCorto_(t.CLIENTE) || t.CLIENTE || '', masivo = P.masivo;
     P.listas.forEach(l=>{
-      const L = l.lista, de = b=> L.find(y=> y.p.base === b), listo = y=> !y || y.hecho || y.na || y.tardio, hecho = b=>{ const y = de(b); return !!(y && y.hecho); };
-      if(hecho('expent') || (hecho('aprob') && hecho('aut'))) return trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir);
+      const L = l.lista, de = b=> L.find(y=> y.p.base === b), listo = y=> !y || y.hecho || y.na || y.tardio, hecho = b=>{ const y = de(b); return !!(y && y.hecho); }, libre = trmListaMasLibre_(L, masivo);   // 28DICV1 (#506): masivo de línea libre
+      if(hecho('expent') || (hecho('aprob') && hecho(libre ? 'act' : 'aut'))) return trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir);
       const suf = P.listas.length > 1 ? (l.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : '';
       L.filter(x=> !x.hecho && !x.na && !x.tardio && dashTabLado_(x, masivo) === 'nuestra').forEach(x=>{
         const b = x.p.base;
         if(b === 'seclie' && hecho('aut')) return;
-        const prev = masivo ? L.filter(y=> y.i < x.i) : (b === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : TRM_SEG_PREVIOS_[b] || []).map(de).filter(Boolean);
+        const prev = libre ? (TRM_MAS_LIBRE_PREVIOS_[b] || []).map(de).filter(Boolean) : masivo ? L.filter(y=> y.i < x.i) : (b === 'contr' ? [x.tipo === 'N' ? 'act' : 'entreg'] : TRM_SEG_PREVIOS_[b] || []).map(de).filter(Boolean);
         if(!prev.every(listo)) return;
         let desde = null; prev.forEach(y=>{ const f = trmSegFecha_(y, hoy) || (y.p.base === 'act' ? trmSegFechaAct_(t) : null); if(f && (!desde || f > desde)) desde = f; });
         desde = desde || trmFechaDe_(t['FECHA ESTATUS']) || trmFechaDe_(t.FECHA) || hoy;
@@ -3110,9 +3127,9 @@ function trmSeguimiento_(hoy, extras){
           nota: trmSegMotivo_(x, L) + ' · Desde ' + trmDdMm_(desde) + ' · plazo ' + dias(plazo), cuando: estado === 'vencida' ? dias(ret) + ' de retraso' : estado === 'pronto' ? 'Vence hoy' : 'Vence el ' + trmDdMm_(vence) });
       });
       trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir);
-      if(!masivo && hecho('firma') && de('expent')){
-        const falta = [hecho('contr') ? '' : 'contrato', 'expediente'].filter(Boolean).join(' y ');
-        corteL.push({ folio, cliente: cliente + suf, falta, paso: hecho('contr') ? (hecho('exparm') ? de('expent') : de('exparm')).p.id : de('contr').p.id });
+      if((!masivo || libre) && hecho('firma') && de('expent')){
+        const sinAct = libre && !hecho('act'), falta = facLista_([hecho('contr') ? '' : 'contrato', sinAct ? 'datos de activación' : '', 'expediente'].filter(Boolean));
+        corteL.push({ folio, cliente: cliente + suf, falta, paso: hecho('contr') ? (sinAct ? de('act') : hecho('exparm') ? de('expent') : de('exparm')).p.id : de('contr').p.id });
       }
     });
   });
@@ -3128,12 +3145,12 @@ function trmSeguimiento_(hoy, extras){
   return { acciones, seguir, corte, tramites: trmSegAgrupar_(acciones, seguir, extras, hoy) };
 }
 function trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir){
-  if(P.masivo) return;
-  const L = l.lista, de = b=> L.find(y=> y.p.base === b);
+  const L = l.lista, de = b=> L.find(y=> y.p.base === b), libre = trmListaMasLibre_(L, P.masivo);
+  if(P.masivo && !libre) return;   // 28DICV1 (#506): EN FIRMA y EN APROBACIÓN también en masivos de línea libre
   Object.keys(TRM_SEG_ESPERA_).forEach(b=>{
     const x = de(b), c = TRM_SEG_ESPERA_[b], y = de(c.de); if(!x || x.hecho || x.na || !y || !y.hecho || y.na) return;
     const h = k=>{ const z = de(k); return !!(z && z.hecho); };
-    if(b !== 'aprob' && (h('expent') || (h('aprob') && h('aut')))) return;   // ET = F antes de autorizar (migraciones) no quita la espera de autorización
+    if(b !== 'aprob' && (h('expent') || (h('aprob') && h(libre ? 'act' : 'aut')))) return;   // ET = F antes de autorizar (migraciones) no quita la espera de autorización
     const desde = trmSegFecha_(y, hoy) || trmFechaDe_(t['FECHA ESTATUS']); if(!desde) return;
     const lim = c[l.tipo], etiqueta = trmNombrePend_(x, t), nota = trmSegNota_(t, etiqueta), cuenta = d=> c.naturales ? trmDiasEntre_(d, hoy) : trmHabilesEntre_(d, hoy), pasa = n=> c.naturales ? n > lim : n >= lim;
     const n = cuenta(desde); if(!pasa(n) || (nota && nota > desde && !pasa(cuenta(nota)))) return;
@@ -3776,7 +3793,7 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
 /* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
    compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
    NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
-var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.4","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","RevisionAutomatica.gs":"2026-12-27.4","RevisionNocturna.gs":"2026-12-27.4","TramitesPanel.gs":"2026-12-27.3","ValidacionComisiones.gs":"2026-12-27.4"};
+var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.4","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","RevisionAutomatica.gs":"2026-12-28.1","RevisionNocturna.gs":"2026-12-27.4","TramitesPanel.gs":"2026-12-28.1","ValidacionComisiones.gs":"2026-12-27.4"};
 var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
 function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
 function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
