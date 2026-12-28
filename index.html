@@ -732,7 +732,7 @@ function candadoPreguntar_(L){
     }
   };
 })();
-const PANEL_VERSION = '26DICV3-MOVIL';   // 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
+const PANEL_VERSION = '27DICV4-MOVIL';   // 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
 // Antes: PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
 // Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
@@ -1304,30 +1304,35 @@ ENTRAR.dashboard = ()=>{ if(!DASH_TEL) dashPintar_(); ['trm', 'master', 'correos
    La misma lista del Dashboard · TRÁMITES del escritorio y del correo de la mañana (trmSeguimiento_, copiado en REGLAS DE PASOS): Vencidas, Corte del jueves,
    Vencen hoy, A tiempo y Dar seguimiento. Sin responsable: César y Lucero ven lo mismo. Tocar un renglón abre el trámite; en «Dar seguimiento» se anota
    ahí mismo qué respondieron y la espera se vuelve a contar desde ese día. */
-const DASH_TAB_M_ = { cas: '', lista: [], anotar: '' };
+const DASH_TAB_M_ = { cas: '', lista: [], anotar: '' }, DASH_COH_ = { lista: [], ts: 0 };
 function dashTabMovilPintar_(){
   const cont = $('dashContenido');
   if(VISTA !== 'dashboard' || CLI || DASH_TEL) return;
   if(!DATA.trm.length){ cont.innerHTML = '<div class="vacio-panel">Busca un cliente por nombre o RFC, o escribe un número de teléfono.<br>Cargando trámites…</div>'; return; }
   const previo = $('trmSegTxt') ? $('trmSegTxt').value : '';   // lo que se estaba escribiendo no se pierde si llegan datos
   TRM_FERIADOS_ = DATA.feriados || [];
-  let S = { acciones: [], seguir: [], corte: null }; try{ trmVincular_(); S = trmSeguimiento_(new Date()); }catch(e){ console.error(e); }
-  const de = e=> S.acciones.filter(a=> a.estado === e);
-  const G = [['vencida', 'Vencidas', 'var(--red)', de('vencida')], ['pronto', 'Vencen hoy', 'var(--amber)', de('pronto')], ['tiempo', 'A tiempo', 'var(--green)', de('tiempo')], ['seguir', 'Dar seguimiento', 'var(--cyan)', S.seguir]];
+  // 27DICV4-MOVIL (2026-12-27, a petición de César, #501 y #503): un renglón por trámite con todos sus pendientes y los días que lleva; mismos números que escritorio y correo
+  let S = { acciones: [], seguir: [], corte: null, tramites: [] }; try{ trmVincular_(); S = trmSeguimiento_(new Date(), trmSegExtras_(DASH_COH_.lista)); }catch(e){ console.error(e); }
+  if(Date.now() - DASH_COH_.ts > 600000){ DASH_COH_.ts = Date.now(); fetch(APPS_SCRIPT_URL + '?action=getCoherenciaPasos').then(x=> x.json()).then(r=>{ const L = (r && r.ok === true && r.problemas) || []; if(L.length || DASH_COH_.lista.length){ DASH_COH_.lista = L; dashTabMovilPintar_(); } }).catch(e=> console.warn('getCoherenciaPasos', e)); }
+  const de = e=> S.tramites.filter(a=> a.estado === e);
+  const G = [['vencida', 'Vencidas', 'var(--red)', de('vencida')], ['pronto', 'Vencen hoy', 'var(--amber)', de('pronto')], ['tiempo', 'A tiempo', 'var(--green)', de('tiempo')], ['seguir', 'Dar seguimiento', 'var(--cyan)', de('seguir')]];
+  const colorDe = { vencida: 'var(--red)', pronto: 'var(--amber)', tiempo: 'var(--green)', seguir: 'var(--cyan)' };
   try{ correosSuperadosRevisar_(); }catch(e){}   // 22NOVV1-MOVIL (#234)
   const pend = (TRM_CORREOS || []).filter(c=> c.ESTADO === 'PENDIENTE').length;
   DASH_TAB_M_.lista = [];
-  const renglon = (a, color)=>{ const i = DASH_TAB_M_.lista.push(a) - 1, clave = a.folio + '|' + a.base, abierta = DASH_TAB_M_.anotar === clave;
-    return `<div class="renglon toque" data-tab-i="${i}"><div class="riel" style="background:${color}"></div><div class="cuerpo">
-        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-weight:600; color:var(--cyan)">${esc(a.cliente)}</span><span class="k" style="color:${color}; white-space:nowrap">${esc(a.cuando)}</span></div>
-        <div style="font-size:14px; margin-top:2px">${esc(a.que)}</div>
-        <div class="k">${esc(a.folio)} · ${esc(a.nota)}</div>
+  const pendiente = a=>{ const i = DASH_TAB_M_.lista.push(a) - 1, clave = a.folio + '|' + a.base, abierta = DASH_TAB_M_.anotar === clave;
+    return `<div style="margin-top:8px">
+        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-size:14px">${esc(a.que)}</span><span class="k" style="color:${colorDe[a.estado]}; white-space:nowrap">${esc(a.cuando)}</span></div>
+        <div class="k">${esc(a.nota)}</div>
         ${a.estado === 'seguir' ? (abierta ? `<div style="display:flex; gap:8px; margin-top:8px" data-seg-caja><input id="trmSegTxt" aria-label="Qué se hizo o qué respondieron" placeholder="Qué respondieron" style="flex:1; min-width:0; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--surface); padding:0 12px;"><button type="button" class="btn-sec" data-seg-ok="${i}">Guardar</button></div>` : `<button type="button" class="btn-sec" data-seg="${i}" style="margin-top:8px">Anotar seguimiento</button>`) : ''}
-      </div></div>`; };
+      </div>`; };
+  const renglon = (g, color)=> `<div class="renglon toque" data-tab-folio="${esc(g.folio)}"><div class="riel" style="background:${color}"></div><div class="cuerpo">
+        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-weight:600; color:var(--cyan)">${esc(g.cliente)}</span>${g.cuenta ? `<span class="k" style="white-space:nowrap; color:${g.cuenta.sinEnviar ? 'var(--amber)' : 'var(--text)'}">${esc(g.cuenta.txt)}</span>` : ''}</div>
+        <div class="k">${esc(g.folio)}</div>${g.items.map(pendiente).join('')}</div></div>`;
   const grupo = g=> g[3].length && (!DASH_TAB_M_.cas || DASH_TAB_M_.cas === g[0]) ? `<div class="pasos-cab" style="padding:0 16px"><span>${esc(g[1])}</span><span class="k">${g[3].length}</span></div>${g[3].map(a=> renglon(a, g[2])).join('')}` : '';
-  const total = S.acciones.length + S.seguir.length;
+  const total = S.tramites.length;
   cont.innerHTML = `
-    <div class="sec"><div style="display:flex; justify-content:space-between; align-items:baseline;"><div class="sec-t" style="margin:0">Trámites</div><span class="k">${S.acciones.length} por hacer</span></div>
+    <div class="sec"><div style="display:flex; justify-content:space-between; align-items:baseline;"><div class="sec-t" style="margin:0">Trámites</div><span class="k">${S.tramites.filter(g=> g.estado !== 'seguir').length} por hacer</span></div>
       <div class="tab-cas">${G.map(g=> `<button type="button" data-tcas="${g[0]}" aria-pressed="${DASH_TAB_M_.cas === g[0]}" class="${DASH_TAB_M_.cas === g[0] ? 'on' : ''}" style="--c:${g[2]}"><b class="num">${g[3].length}</b><span>${g[1]}</span></button>`).join('')}</div>
       <button type="button" class="btn-sec" id="dashCorreosBtn" style="width:100%; margin-top:8px">Correos de Telcel por revisar${pend ? ' (' + pend + ')' : ''}</button>
       ${S.corte ? `<div class="k" style="margin-top:8px; color:var(--amber)"><b>${esc(S.corte.titulo)}</b> ${esc(S.corte.texto)}</div>` : ''}
@@ -1349,9 +1354,8 @@ $('dashContenido').addEventListener('click', async e=>{
     dashTabMovilPintar_(); return;
   }
   if(e.target.closest('[data-seg-caja]')) return;
-  const it = e.target.closest('[data-tab-i]'); if(!it) return;
-  const x = DASH_TAB_M_.lista[Number(it.dataset.tabI)]; if(!x) return;
-  irA('tramites'); trmAbrir_(x.folio);
+  const it = e.target.closest('[data-tab-folio]'); if(!it) return;
+  irA('tramites'); trmAbrir_(it.dataset.tabFolio);
 });
 // 25DICV2-MOVIL (2026-12-25, a petición de César, #484): se pinta DESPUÉS de los demás avisos de carga (índices de Master y activaciones); antes contaba de menos al abrir
 ['trm', 'correos', 'master', 'cot'].forEach(k=> alCargar_(k, ()=> setTimeout(()=>{ if(VISTA === 'dashboard' && !CLI && !DASH_TEL) dashTabMovilPintar_(); }, 0)));
@@ -3050,7 +3054,36 @@ function trmSegNota_(t, etiqueta){
   String(t.HISTORIAL || '').split('\n').forEach(l=>{ if(l.includes('Seguimiento · ' + etiqueta + ':')){ const f = trmFechaDe_(l.trim()); if(f && (!u || f > u)) u = f; } });
   return u;
 }
-function trmSeguimiento_(hoy){
+/* 27DICV4 (2026-12-27, a petición de César, #503 P507 y P508): días hábiles que lleva el trámite. Aceptado y sin enviar cuenta desde que se aceptó; al
+   marcar ENVÍO SOLICITUD se reinicia y cuenta desde esa fecha; en COMPLETADA se queda fijo. Masivos: desde que se aceptó (no tienen ese paso). Es la
+   única cuenta: la usan Dashboard, Trámites, móvil y el correo de la mañana. */
+function trmDiasTramite_(t, hoy, P){
+  const est = trmEstatusActual_(t); if(est === 'CANCELADO') return null;
+  hoy = hoy || new Date();
+  try{ P = P || trmPasos_(t); }catch(e){ return null; }
+  const envios = P.lista.filter(x=> x.p.base === 'sol' && x.hecho && !x.na), fechas = envios.map(x=> trmSegFecha_(x, hoy)).filter(Boolean).sort((a, b)=> a - b);
+  const desde = fechas[0] || trmFechaDe_(t.FECHA); if(!desde) return null;
+  const fin = est === 'COMPLETADA', hasta = fin ? (trmFechaDe_(trmHistFecha_(t, 'COMPLETADA')) || trmFechaDe_(trmHistFecha_(t, 'COMPLETADO')) || trmFechaDe_(t['FECHA ESTATUS']) || hoy) : hoy;
+  const n = trmHabilesEntre_(desde, hasta), d = n + (n === 1 ? ' día' : ' días'), sinEnviar = !fin && !P.masivo && !envios.length;
+  return { n, sinEnviar, fin, txt: sinEnviar ? d + ' desde que se aceptó' : 'Trámite: ' + d + (fin ? ' en total' : '') };
+}
+/* 27DICV4 (2026-12-27, a petición de César, #501 P506): «se repiten folios». Un renglón por trámite con todos sus pendientes, del más al menos urgente; va
+   en el grupo del más urgente. extras = pasos marcados sin sus datos (getCoherenciaPasos), que entran al renglón de su folio como vencidos. */
+function trmSegAgrupar_(acciones, seguir, extras, hoy){
+  const G = new Map(), peso = { vencida: 0, pronto: 1, tiempo: 2, seguir: 3 };
+  (extras || []).concat(acciones, seguir).forEach(a=>{ if(!G.has(a.folio)) G.set(a.folio, { folio: a.folio, cliente: a.cliente, items: [] }); G.get(a.folio).items.push(a); });
+  return [...G.values()].map((g, i)=>{
+    g.items = g.items.map((a, j)=> [a, j]).sort((x, y)=> peso[x[0].estado] - peso[y[0].estado] || x[1] - y[1]).map(x=> x[0]);
+    g.estado = g.items[0].estado; g.i = i;
+    const t = (TRAMITES_DATA || []).find(x=> x['FOLIO TRAMITE'] === g.folio); g.cuenta = t ? trmDiasTramite_(t, hoy) : null;
+    return g;
+  }).sort((a, b)=> peso[a.estado] - peso[b.estado] || a.i - b.i);
+}
+// Pasos marcados sin sus datos (getCoherenciaPasos) como pendientes del trámite
+function trmSegExtras_(lista){
+  return (lista || []).map(p=> ({ folio: p.folio, cliente: trmClienteCorto_(p.cliente) || p.cliente || p.folio, paso: p.paso, base: 'coh', estado: 'vencida', dias: 0, que: p.etiqueta + ' sin sus datos', nota: p.problema, cuando: 'Revisar paso', coh: p }));
+}
+function trmSeguimiento_(hoy, extras){
   hoy = hoy || new Date();
   const acciones = [], seguir = [], corteL = [], dia = trmDia_(hoy), dias = n=> n + (n === 1 ? ' día' : ' días');
   (TRAMITES_DATA || []).forEach(t=>{
@@ -3092,7 +3125,7 @@ function trmSeguimiento_(hoy){
     const c = trmCorteJueves_(hoy);
     corte = { items: corteL, titulo: 'Corte del jueves ' + c.getDate() + ', 5:00 p. m.', texto: (corteL.length === 1 ? 'Puede entrar ' : 'Pueden entrar ') + corteL.map(y=> y.cliente + ' (falta ' + y.falta + ')').join(' · ') };
   }
-  return { acciones, seguir, corte };
+  return { acciones, seguir, corte, tramites: trmSegAgrupar_(acciones, seguir, extras, hoy) };
 }
 function trmSegEsperas_(t, l, P, folio, cliente, hoy, seguir){
   if(P.masivo) return;
@@ -3139,7 +3172,6 @@ function trmResumen_(t){
 }
 function trmAplicables_(r){ const soloN = ['ACTIVACION ENVIADA', 'ACTIVADA', 'EXPEDIENTE APROBADO'], soloR = ['EN AUTORIZACION', 'RENOVACION APLICADA']; return TRM_ESTATUS.filter(e=> (!soloN.includes(e) || r.nuevas > 0 || !r.renov) && (!soloR.includes(e) || r.renov > 0)); }
 function trmCliente_(t){ return clienteDeTexto_(t.CLIENTE) || null; }
-function trmDias_(t){ const f = fechaObj_(t.FECHA); return f ? Math.max(0, Math.floor((Date.now() - f.getTime()) / 86400000)) : null; }
 let TRM_Q = '', TRM_DET = null;
 // 25DICV2-MOVIL (#486): también se busca por el paso pendiente, con el nombre nuevo (EN FACTURACIÓN) o el anterior (FACTURADA)
 function trmCoincidePaso_(q, t, r){ const n = norm_(q).trim(), pp = n.length >= 4 ? trmPasoPendiente_(t, r) : null; return !!pp && (pp.todas || [pp.etiqueta]).concat(pp.anteriores || []).some(s=> norm_(s).includes(n)); }
@@ -3156,7 +3188,7 @@ function trmPintar_(){
   const items = DATA.trm.filter(t=> trmEstatus_(t) !== 'CANCELADO').map(t=> ({ t, r: trmResumen_(t) })).filter(x=> trmCoincide_(x.t, x.r))
     .sort((a, b)=> TRM_ESTATUS.indexOf(trmEstatus_(a.t)) - TRM_ESTATUS.indexOf(trmEstatus_(b.t)) || String(b.t['FOLIO TRAMITE']).localeCompare(String(a.t['FOLIO TRAMITE']), 'es', { numeric:true }));
   $('trmLista').innerHTML = items.length ? items.map(({ t, r })=>{
-    const e = trmEstatus_(t), lista = trmAplicables_(r), paso = Math.max(0, lista.indexOf(e)), cli = trmCliente_(t), dias = trmDias_(t);
+    const e = trmEstatus_(t), lista = trmAplicables_(r), paso = Math.max(0, lista.indexOf(e)), cli = trmCliente_(t), cta = trmDiasTramite_(t);   // 27DICV4-MOVIL (#503)
     // 21NOVV1-MOVIL (2026-11-21, a petición de César, #229): la etiqueta muestra el PASO PENDIENTE (el «siguiente», en ámbar); el estatus real no cambia
     // 16DICV6-MOVIL (#406): si lo único pendiente es COMPLETADO (falta el pago de comisión), etiqueta, riel y barra en verde, como un completado
     const pp0 = e === 'CANCELADO' ? null : trmPasoPendiente_(t), soloPago = !!(pp0 && pp0.x && pp0.x.p && pp0.x.p.base === 'compl');
@@ -3166,7 +3198,7 @@ function trmPintar_(){
       <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><span style="font-size:15px; font-weight:600; color:var(--cyan); line-height:1.25">${esc(cli ? razonDe_(cli) : t.CLIENTE)}</span><span class="estatus" style="background:${colEtq}; color:#08111F" title="Estatus en la hoja: ${esc(e)}">${esc(etq)}</span></div>
       <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-dim); margin-top:4px;"><span>${tipo}</span><span class="num">${paso + 1}/${lista.length}</span></div>
       <div class="avance"><i style="width:${Math.round((paso + 1) / lista.length * 100)}%; background:${colE}"></i></div>
-      <div class="k" style="margin-top:4px">${esc(t['FOLIO TRAMITE'])}${t['FOLIO COTIZACIÓN'] ? ' · ' + esc(t['FOLIO COTIZACIÓN']) : ''} · solicitud ${esc(fecha_(t.FECHA))}${dias !== null ? ` · ${dias} día${dias === 1 ? '' : 's'}` : ''}</div>
+      <div class="k" style="margin-top:4px">${esc(t['FOLIO TRAMITE'])}${t['FOLIO COTIZACIÓN'] ? ' · ' + esc(t['FOLIO COTIZACIÓN']) : ''} · solicitud ${esc(fecha_(t.FECHA))}${cta ? ` · <b style="color:${cta.sinEnviar ? 'var(--amber)' : 'var(--text)'}">${esc(cta.txt)}</b>` : ''}</div>
     </div></div>`;
   }).join('') : '<div class="vacio-panel">Ningún trámite coincide.</div>';
 }
@@ -3744,7 +3776,7 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
 /* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
    compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
    NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
-var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.3","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.3","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","TramitesPanel.gs":"2026-12-27.3","ValidacionComisiones.gs":"2026-12-27.3"};
+var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.4","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","RevisionAutomatica.gs":"2026-12-27.4","RevisionNocturna.gs":"2026-12-27.4","TramitesPanel.gs":"2026-12-27.3","ValidacionComisiones.gs":"2026-12-27.4"};
 var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
 function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
 function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
