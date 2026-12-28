@@ -732,7 +732,7 @@ function candadoPreguntar_(L){
     }
   };
 })();
-const PANEL_VERSION = '28DICV2-MOVIL';   // 28DICV2-MOVIL (2026-12-28, a petición de César): #508 pide la versión nueva de TramitesPanel.gs; sin cambios en pantalla. Antes: 28DICV1-MOVIL (2026-12-28, a petición de César): #506 línea nueva masiva libre sin FACTURADA, con CONTRATO FIRMADO y EXPEDIENTE. Antes: 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
+const PANEL_VERSION = '28DICV4-MOVIL';   // 28DICV4-MOVIL (2026-12-28, a petición de César): #518 EXPEDIENTE APROBADO pide que la línea ya esté activada · #515 la ✕ del buscador no se encima en las ventanas. Antes: 28DICV2-MOVIL (2026-12-28, a petición de César): #508 pide la versión nueva de TramitesPanel.gs; sin cambios en pantalla. Antes: 28DICV1-MOVIL (2026-12-28, a petición de César): #506 línea nueva masiva libre sin FACTURADA, con CONTRATO FIRMADO y EXPEDIENTE. Antes: 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
 // Antes: PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
 // Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
@@ -2057,6 +2057,25 @@ function trmFolDe_(x){ return String(x.fila[COL_IDX['FOL']] == null ? '' : x.fil
 function trmEtDe_(x){ return String(x.fila[COL_IDX['ET']] || '').trim().toUpperCase(); }
 function trmComPagada_(fila){ return String(fila[COL_IDX['EC']] || '').trim().toUpperCase() === 'P'; }
 function trmPaperless_(t){ const rec = trmPasoRegistroDe_(t, trmPasoDef_('n.contr')); return !!(rec && /PAPERLESS/.test(rec.NOTA || '')); }
+function cuentaProvisional_(cta){
+  const s = String(cta == null ? '' : cta).trim().toUpperCase();
+  if(!s || s === '-' || /^R0?[1-9]$/.test(s) || /^S\s*\/?\s*CTA$/.test(s)) return true;
+  return s.replace(/\D/g, '').length < 8;
+}
+function trmComDetectada_(fila){
+  const ec = String(fila[COL_IDX['EC']] || '').trim().toUpperCase();
+  const pagos = Number(String(fila[COL_IDX['PAGOS']] == null ? '' : fila[COL_IDX['PAGOS']]).replace(/[$,\s]/g, '')) || 0;
+  return ec === 'P' || ec === 'R' || pagos > 0;
+}
+/* 28DICV4 (2026-12-28, a petición de César, #518 P528): «el expediente aprobado puede ser un trámite anterior». ¿La línea ya está activada? Cuenta real e
+   ICCID válido (los iPhone no llevan ICCID obligatorio), reporte de activación registrado, paso DATOS DE ACTIVACIÓN hecho o pago de comisión detectado.
+   Sin eso, ET = F no basta para marcar EXPEDIENTE APROBADO. */
+function trmLineaActivada_(x, t){
+  if(TRM_ACTIVACIONES.has(trmFolDe_(x)) || trmComDetectada_(x.fila)) return true;
+  if(!cuentaProvisional_(x.fila[COL_IDX['CUENTA']]) && (!trmSerieReq_(x).iccid || trmIccidOk_(x.fila[COL_IDX['ICCID']]))) return true;
+  const u = ((t && t.pasos) || []).filter(y=> y.PASO === 'n.act').pop();
+  return !!u && u.ACCION !== 'DESMARCADO';
+}
 function trmPasoAutoHecho_(p, t, r){
   if(p.base === 'cot') return true;
   if(p.base === 'idcop') return trmPortLineas_(r).length > 0 && trmPortFaltan_(r).length === 0;   // 14DICV14 (#388)
@@ -2065,7 +2084,7 @@ function trmPasoAutoHecho_(p, t, r){
   if(!vivas.length) return false;
   if(p.base === 'imei') return vivas.every(x=> trmSerieFalta_(x).length === 0);
   if(p.base === 'act' || p.base === 'conf') return vivas.every(x=> TRM_ACTIVACIONES.has(trmFolDe_(x)));
-  if(p.base === 'aprob') return vivas.every(x=> trmEtDe_(x) === 'F');
+  if(p.base === 'aprob') return vivas.every(x=> trmEtDe_(x) === 'F' && (x.tr === 'R' || trmLineaActivada_(x, t)));   // 28DICV4 (#518)
   if(p.base === 'compl') return vivas.every(x=> trmComPagada_(x.fila));   // 22OCTV6 (#67): solo EC = P
   return false;
 }
@@ -3793,7 +3812,7 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
 /* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
    compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
    NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
-var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.4","ComisionesImport.gs":"2026-12-27.3","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","RevisionAutomatica.gs":"2026-12-28.1","RevisionNocturna.gs":"2026-12-27.4","TramitesPanel.gs":"2026-12-28.2","ValidacionComisiones.gs":"2026-12-27.4"};
+var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-27.4","ComisionesImport.gs":"2026-12-28.4","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-27.3","DuplicadosClientes.gs":"2026-12-27.3","RevisionAutomatica.gs":"2026-12-28.4","RevisionNocturna.gs":"2026-12-27.4","TramitesPanel.gs":"2026-12-28.2","ValidacionComisiones.gs":"2026-12-27.4"};
 var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
 function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
 function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
@@ -4555,8 +4574,9 @@ dashPintar_ = function(){
     if(r.width < 40 || r.height < 12) return null;
     const cx = r.right - 14, cy = r.top + r.height / 2;
     if(cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) return null;
-    const el = document.elementFromPoint(cx, cy);
-    if(el && el !== inp && !(el.classList && el.classList.contains('nx-bx') && pares.get(inp) === el) && !inp.contains(el) && !el.contains(inp)) return null;   // tapado por otra ventana
+    // 28DICV4 (2026-12-28, a petición de César, #515): la ✕ se encontraba a sí misma y seguía encima de la ventana abierta («· 1 LÍNEA» del folio): se mira lo que hay debajo de ella
+    const el = document.elementsFromPoint(cx, cy).find(x=> !x.classList.contains('nx-bx'));
+    if(el && el !== inp && !inp.contains(el) && !el.contains(inp)) return null;   // tapado por otra ventana
     return { x: r.right - 24, y: cy - 10 };
   }
   function actualizar(){
