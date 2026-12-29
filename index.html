@@ -135,6 +135,12 @@
   .paso button{ height:36px; padding:0 12px; border-radius:10px; font-size:13px; font-weight:600; }
   .paso button.marcar{ border:none; background:var(--cyan); color:#08111F; }
   .paso button.desmarcar{ border:1px solid #2B4A7A; background:transparent; color:var(--text-dim); }
+  /* 29DICV3-MOVIL (2026-12-29, a petición de César, #532 / #533): anotación, quién lo hizo y guardado en el renglón */
+  .paso .anot{ font-size:13px; color:var(--text); margin-top:2px; overflow-wrap:anywhere; }
+  .paso .meta b{ color:var(--cyan); font-weight:600; }
+  .paso.toca{ cursor:pointer; }
+  .paso .gdo{ font-size:12px; color:var(--cyan); }
+  .paso .er{ font-size:12px; color:var(--red); margin-top:2px; overflow-wrap:anywhere; }
   .tp-aviso{ font-size:13px; color:var(--amber); margin:4px 0 12px; white-space:pre-line; }
   .tp-aviso.error{ color:var(--red); }
   .hist{ white-space:pre-line; font-size:12px; color:var(--text-dim); line-height:1.45; padding:4px 0; }
@@ -439,7 +445,9 @@
     <p class="tp-aviso" id="tpAviso"></p>
     <div class="campo" id="tpFechaWrap"><label for="tpFecha">Fecha</label><input id="tpFecha" type="date"></div>
     <label class="campo" id="tpNaWrap" style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="tpNa" style="width:22px; height:22px;"> No aplica (sin pago)</label>
-    <div class="campo"><label for="tpNota" id="tpNotaLbl">Nota (opcional)</label><textarea id="tpNota" rows="3"></textarea></div>
+    <div class="campo"><label for="tpNota">Anotación (opcional)</label><textarea id="tpNota" rows="2" maxlength="300"></textarea></div>
+    <div class="campo" id="tpHpWrap"><label for="tpHp">Quién lo hizo</label><select id="tpHp"><option>César</option><option>Lucero</option></select></div>
+    <div class="campo" id="tpMotivoWrap"><label for="tpMotivo">Motivo para desmarcar (obligatorio)</label><textarea id="tpMotivo" rows="2"></textarea></div>
     <button type="button" class="btn-prim" id="tpOk">Marcar</button>
   </div>
 </div>
@@ -732,7 +740,7 @@ function candadoPreguntar_(L){
     }
   };
 })();
-const PANEL_VERSION = '29DICV2-MOVIL';   // 29DICV2-MOVIL (2026-12-29): solo versiones de .gs (#529 y #530) · 28DICV8-MOVIL (2026-12-28): solo versiones de .gs (#519 y #520) · 28DICV6-MOVIL (2026-12-28): solo versiones de .gs (#514) · 28DICV4-MOVIL (2026-12-28, a petición de César): #518 EXPEDIENTE APROBADO pide que la línea ya esté activada · #515 la ✕ del buscador no se encima en las ventanas. Antes: 28DICV2-MOVIL (2026-12-28, a petición de César): #508 pide la versión nueva de TramitesPanel.gs; sin cambios en pantalla. Antes: 28DICV1-MOVIL (2026-12-28, a petición de César): #506 línea nueva masiva libre sin FACTURADA, con CONTRATO FIRMADO y EXPEDIENTE. Antes: 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
+const PANEL_VERSION = '29DICV3-MOVIL';   // 29DICV3-MOVIL (2026-12-29, a petición de César): #532 anotación y quién lo hizo en cada paso (tocar el renglón) · #533 «Marcar» cierra al instante y guarda de fondo · #534 folio CCE pegado al texto · 29DICV2-MOVIL (2026-12-29): solo versiones de .gs (#529 y #530) · 28DICV8-MOVIL (2026-12-28): solo versiones de .gs (#519 y #520) · 28DICV6-MOVIL (2026-12-28): solo versiones de .gs (#514) · 28DICV4-MOVIL (2026-12-28, a petición de César): #518 EXPEDIENTE APROBADO pide que la línea ya esté activada · #515 la ✕ del buscador no se encima en las ventanas. Antes: 28DICV2-MOVIL (2026-12-28, a petición de César): #508 pide la versión nueva de TramitesPanel.gs; sin cambios en pantalla. Antes: 28DICV1-MOVIL (2026-12-28, a petición de César): #506 línea nueva masiva libre sin FACTURADA, con CONTRATO FIRMADO y EXPEDIENTE. Antes: 26DICV3-MOVIL (2026-12-26, a petición de César): #496 antes de guardar se revisan número, cuenta, IMEI y fechas; si algo no cuadra se pregunta una sola vez
 // Antes: PANEL_VERSION = '26DICV2-MOVIL';   // 26DICV2-MOVIL (2026-12-26, a petición de César): #495 aviso de archivos .gs sin publicar · #498 las fechas de Adendum se leen igual que en escritorio y en el servidor · #499 MPR calculado con la fecha de hoy (solo la línea más reciente de cada número)
 // Antes: PANEL_VERSION = '25DICV2-MOVIL';   // 25DICV2-MOVIL (2026-12-25, a petición de César): #484 seguimiento de trámites con las mismas reglas del escritorio y del correo de la mañana · #486 el paso pendiente se llama POR… (nuestro) o EN… (de otros) · #483 al entregar el expediente se marca sola la firma
 // Antes: PANEL_VERSION = '25DICV1-MOVIL';   // 25DICV1-MOVIL (2026-12-25, a petición de César): #434 Dashboard con números reales · #479 calendario de comisiones de Telcel por periodo · #398 P3 trazabilidad (H20, H21, H23–H26)
@@ -869,10 +877,11 @@ async function cargar(clave, forzar){
     const c = await cacheGet(clave);
     if(c && !CARGADO[clave]){ DATA[clave] = c; if(clave === 'trm'){ const a = await cacheGet('act'); if(a) DATA.act = a; const fe = await cacheGet('feriados'); if(fe && !DATA.feriados) DATA.feriados = fe; } CARGADO[clave] = 'cache'; (ALCARGAR[clave] || []).forEach(fn=> fn('cache')); }
   }
+  const t0 = Date.now();   // 29DICV3-MOVIL (#533): una lectura que empezó antes de guardar un paso no lo regresa a como estaba
   try{
     const r = await fetch(APPS_SCRIPT_URL + '?action=' + f.url).then(x=> x.json());
     if(!r || r.error || r.ok === false) throw new Error((r && r.error) || 'sin respuesta');
-    DATA[clave] = f.tomar(r);
+    { const antes = DATA[clave], n = f.tomar(r); DATA[clave] = clave === 'trm' ? n.map(t=>{ const k = t['FOLIO TRAMITE']; return (TPM_CONF_.get(k) || -1) > t0 ? (antes || []).find(y=> y['FOLIO TRAMITE'] === k) || t : t; }) : n; }
     CARGADO[clave] = 'ok';
     cacheSet(clave, DATA[clave]);
     (ALCARGAR[clave] || []).forEach(fn=> fn('ok'));
@@ -2654,7 +2663,9 @@ function trmRenLeer_(texto){
   // «De:/From:», «-----Original», líneas con «>») y se quita la firma (Tel., Cel., Móvil).
   const parrafo = (t.match(/l[íi]nea\(?s?\)?\s+([\s\S]*?)\s+(?:y|con)\s+(?:los\s+)?folios?(?:\s+de\s+renovaci[óo]n)?\s+([\s\S]*?)(?:\.\s|\.$|\n)/i) || []);
   let lineas = parrafo[1] ? (parrafo[1].match(/\b\d{10}\b/g) || []) : [];
-  let folios = parrafo[2] ? (parrafo[2].match(/\b[A-Z]{2,5}\d{4,}\b/g) || []) : [];
+  /* 29DICV3 (2026-12-29, a petición de César, #534): Telcel escribió «con folios CCE######de renovación», sin espacio, y el folio no se leía
+     porque se pedía que después del número no hubiera letra. Ahora solo se pide que no siga otro dígito. */
+  let folios = parrafo[2] ? (parrafo[2].match(/\b[A-Z]{2,5}\d{4,}(?!\d)/g) || []) : [];
   const arriba = (()=>{
     const L = t.split(/\r?\n/); let nDe = 0, fin = L.length;
     for(let i = 0; i < L.length; i++){
@@ -2665,11 +2676,11 @@ function trmRenLeer_(texto){
     return L.slice(0, fin).join('\n');
   })();
   if(!lineas.length) lineas = (arriba.replace(/(?:Tels?|Cel(?:ular)?|M[óo]vil|Oficina)\.?[^\n]*/gi, '').match(/\b\d{10}\b/g) || []);
-  if(!folios.length) folios = (arriba.match(/\bCCE\d{4,}\b/g) || []);
-  if(!folios.length) folios = (t.match(/\bCCE\d{4,}\b/g) || []);
+  if(!folios.length) folios = (arriba.match(/\bCCE\d{4,}(?!\d)/g) || []);
+  if(!folios.length) folios = (t.match(/\bCCE\d{4,}(?!\d)/g) || []);
   // 09OCTV4 (2026-10-09, a petición de César, correo de 3CON: "folios CCE612364 - CCE612394"): los folios pueden venir como
   // rango de un consecutivo; se abre en todos los folios del rango (CCE612364, CCE612365 ... CCE612394).
-  const rango = /\b([A-Z]{2,5})(\d{4,})\s*(?:-|–|—|al|a)\s*(?:\1)?(\d{4,})\b/i.exec(parrafo[2] || t);
+  const rango = /\b([A-Z]{2,5})(\d{4,})\s*(?:-|–|—|al|a)\s*(?:\1)?(\d{4,})(?!\d)/i.exec(parrafo[2] || t);
   if(rango && folios.length <= 2){
     const pre = rango[1].toUpperCase(), a = Number(rango[2]), b = Number(rango[3]), ancho = rango[2].length;
     if(b > a && b - a < 1000){ folios = []; for(let x = a; x <= b; x++) folios.push(pre + String(x).padStart(ancho, '0')); }
@@ -3251,18 +3262,21 @@ function trmPintarDetalle_(){
   $('trmDetTit').textContent = (cli ? cli['CLIENTE CORTO'] : t.CLIENTE) + ' · ' + t['FOLIO TRAMITE'];
   /* 04NOVV1-MOVIL (2026-11-04, a petición de César, #162 fase 0, P40 A): el estatus ya no se cambia a mano (lo calculan los pasos, igual
      que en el escritorio: así no se desliga de TRAMITES PASOS, ET / TC ni del tablero). Se ven los pasos, la nota y el historial. */
-  const P = trmPasos_(t, r), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho && !x.tardio)).filter(Boolean);
+  const P = tpVista_(t, trmPasos_(t, r)), sigs = e === 'CANCELADO' ? [] : P.listas.map(L=> L.lista.find(x=> !x.hecho && !x.tardio)).filter(Boolean);
   const pasosHTML = P.listas.map(L=>{
     const hechos = L.lista.filter(x=> x.hecho).length;
     return `<div class="pasos-cab"><span>${P.listas.length > 1 ? (L.tipo === 'N' ? 'Nuevas' : 'Renovación') : 'Pasos'}</span><span class="k">${hechos} de ${L.lista.length} hechos</span></div>`
       + L.lista.map(x=>{
         const sig = sigs.includes(x), cls = x.na ? 'hecho na' : x.hecho ? 'hecho' : sig ? 'sig' : '';
-        const meta = x.hecho ? [x.na ? 'No aplica' : '', fecha_(x.fecha), x.usuario, x.origen ? 'del checklist anterior' : (x.p.auto && !x.rec ? 'automático' : ''), x.nota ? String(x.nota).slice(0, 90) : ''].filter(Boolean).join(' · ')
-          : (x.p.auto ? 'Se marca solo ' + String(TRM_PASO_AUTO_TXT_[x.p.base] || '').replace(/\s*\(clic[^)]*\)/g, '') : trmMovilSencillo_(t, x) ? (sig ? 'Siguiente paso' : '') : (x.p.base === 'fact' && facPendTxt_(t, x.tipo)) || (x.p.base === 'actenv' && trmActConfTxt_(t, r)) || 'Se hace en el escritorio');   // 23DICV3-MOVIL (#456): líneas con folio ·   // 23DICV2-MOVIL (#459): facturas que faltan
-        const puedeMarcar = e !== 'CANCELADO' && !x.hecho && trmMovilSencillo_(t, x);
-        const puedeDesm = e !== 'CANCELADO' && x.hecho && x.rec && trmMovilSencillo_(t, x) && !trmPasoNoDesmarcable_(t, P, x);
-        return `<div class="paso ${cls}"><span class="ic">${x.na ? '–' : x.hecho ? '✓' : x.i + 1}</span><div><div class="nom">${esc(x.etiqueta)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
-          ${puedeMarcar ? `<button type="button" class="marcar" data-tp="${esc(x.p.id)}">Marcar</button>` : puedeDesm ? `<button type="button" class="desmarcar" data-tp="${esc(x.p.id)}">Desmarcar</button>` : '<span></span>'}</div>`;
+        const j = TPM_.find(y=> y.folio === TRM_DET && y.ids.includes(x.p.id)), er = j && j.est === 'error', auto = tpAutom_(x), hizo = tpHizo_(x), marco = tpPersona_(x.usuario), an = x.vn != null ? x.vn : tpAnotDe_(t, x.p.id);   // 29DICV3-MOVIL (#532 / #533)
+        const notaP = String(x.nota || '').replace(/(?:^|·\s*)nota: .*$/, '').replace(/^\s*·\s*|\s*·\s*$/g, '').trim();
+        const meta = x.hecho ? [x.na ? 'No aplica' : '', esc(fecha_(x.fecha)), auto || !hizo ? esc(auto && x.rec ? 'automático' : x.usuario) : marco && marco !== hizo ? `<b>${hizo}</b> · lo marcó ${marco}` : hizo, x.origen ? 'del checklist anterior' : (x.p.auto && !x.rec ? 'automático' : ''), esc(notaP.slice(0, 90))].filter(Boolean).join(' · ')
+          : esc(x.p.auto ? 'Se marca solo ' + String(TRM_PASO_AUTO_TXT_[x.p.base] || '').replace(/\s*\(clic[^)]*\)/g, '') : trmMovilSencillo_(t, x) ? (sig ? 'Siguiente paso' : '') : (x.p.base === 'fact' && facPendTxt_(t, x.tipo)) || (x.p.base === 'actenv' && trmActConfTxt_(t, r)) || 'Se hace en el escritorio');   // 23DICV3-MOVIL (#456): líneas con folio ·   // 23DICV2-MOVIL (#459): facturas que faltan
+        const ro = ['CANCELADO', 'COMPLETADA'].includes(e), ocup = j && !er;
+        const puedeMarcar = e !== 'CANCELADO' && !x.hecho && !ocup && trmMovilSencillo_(t, x);
+        const puedeDesm = e !== 'CANCELADO' && x.hecho && x.rec && !ocup && trmMovilSencillo_(t, x) && !trmPasoNoDesmarcable_(t, P, x);
+        return `<div class="paso ${cls}${ro ? '' : ' toca'}" ${ro ? '' : `data-tpv="${esc(x.p.id)}"`}><span class="ic">${x.na ? '–' : x.hecho ? '✓' : x.i + 1}</span><div><div class="nom">${esc(x.etiqueta)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}${an ? `<div class="anot">${esc(an)}</div>` : ''}${er ? `<div class="er" role="alert">No se guardó: ${esc(j.txt)}</div>` : ''}</div>
+          ${ocup ? `<span class="gdo" role="status">${j.est === 'cola' ? 'Sin señal' : j.est === 'ok' ? '✓ Guardado' : 'Guardando…'}</span>` : er && j.re ? `<button type="button" class="desmarcar" data-tpre="${esc(j.ids[0])}">Reintentar</button>` : puedeMarcar ? `<button type="button" class="marcar" data-tp="${esc(x.p.id)}">Marcar</button>` : puedeDesm ? `<button type="button" class="desmarcar" data-tp="${esc(x.p.id)}">Desmarcar</button>` : '<span></span>'}</div>`;
       }).join('');
   }).join('');
   const hist = String(t.HISTORIAL || '').split(/\r?\n/).filter(Boolean).reverse();
@@ -3286,7 +3300,7 @@ function trmPintarDetalle_(){
         <div class="num" style="font-size:13px; color:var(--text-faint)">IMEI ${esc(v('IMEI') || '—')} · ICCID ${esc(v('ICCID') || '—')}</div>
         ${x.cancelada ? '<div class="k" style="color:var(--red)">Cancelada (ET = C)</div>' : ''}${!f ? '<div class="k" style="color:var(--amber)">No se encontró en Master</div>' : ''}
       </div></div>`; }).join('')}`;
-  $('trmDetCuerpo').querySelectorAll('[data-tp]').forEach(b=> b.addEventListener('click', ()=> trmPasoAbrir_(t['FOLIO TRAMITE'], b.dataset.tp)));
+  $('trmDetCuerpo').querySelectorAll('.paso').forEach(p=> p.addEventListener('click', ev=>{ const b = ev.target.closest('button'), id = b ? b.dataset.tp : p.dataset.tpv; if(b && b.dataset.tpre){ tpReintentar_(t['FOLIO TRAMITE'], b.dataset.tpre); return; } if(id) trmPasoAbrir_(t['FOLIO TRAMITE'], id); }));   // 29DICV3-MOVIL (#532): tocar el renglón abre su anotación
   $('trmNotaBtn').addEventListener('click', async ()=>{
     const txt = $('trmNotaTxt').value.replace(/\s+/g, ' ').trim();
     if(txt.length < 3){ notificar('Escribe la nota.', 'aviso'); return; }
@@ -3319,7 +3333,7 @@ function trmMovilAplicarResp_(res){
   if(res && Array.isArray(res.avisos) && res.avisos.length) notificar(res.avisos.join(' · '), 'aviso');
   (res.tramites || []).forEach(u=>{
     const t = DATA.trm.find(x=> x['FOLIO TRAMITE'] === u.folio);
-    if(t){ t.pasos = u.pasos; t.ESTATUS = u.estatus; t['FECHA ESTATUS'] = u.fechaEstatus; t.HISTORIAL = u.historial; }
+    if(t){ t.pasos = u.pasos; t.ESTATUS = u.estatus; t['FECHA ESTATUS'] = u.fechaEstatus; t.HISTORIAL = u.historial; TPM_CONF_.set(u.folio, Date.now()); }
   });
   if((res.cambiosMaster || []).length && DATA.master.rows.length){
     const porFol = new Map(DATA.master.rows.map(f=> [String(mv(f, 'FOL')).trim(), f]));
@@ -3328,91 +3342,149 @@ function trmMovilAplicarResp_(res){
   }
   cacheSet('trm', DATA.trm);
 }
-let TP_PEND = null;   // { folio, id, accion, faltan, soloAviso }
+/* ===== Anotación, quién lo hizo y guardado al momento (29DICV3-MOVIL, 2026-12-29, a petición de César, #532 y #533) =====
+   Mismas reglas del escritorio. «Marcar» cierra la ventana al instante: el renglón se ve marcado con «Guardando…» (tpVista_, solo pantalla) y, si falla, se regresa con el motivo y «Reintentar».
+   Un envío a la vez por trámite (TPM_TURNO_); lo que se manda se arma en su turno, con el trámite como esté. En un paso ya marcado, o que se marca solo, la anotación y quién lo hizo se guardan
+   al salir del campo. Tocar un renglón abre su ventana. */
+let TP_PEND = null;   // { folio, id, accion: 'marcar' | 'desmarcar' | 'ver' }
+let TPM_ = [];   // { clase, folio, ids, etiqueta, arma, listo, vista, est: 'guardando' | 'ok' | 'cola' | 'error', txt, re }
+const TPM_TURNO_ = new Map(), TPM_CONF_ = new Map(), TPM_BORR_ = new Map();
+function tpPersona_(u){ return /c[eé]sar/i.test(u || '') ? 'César' : /lucero/i.test(u || '') ? 'Lucero' : ''; }
+function tpAnotDe_(t, id){ const L = (t.pasos || []).filter(r=> (r.PASO === id || r.PASO === 'anota.' + id) && r.ACCION !== 'DESMARCADO'), r = L[L.length - 1]; return !r ? '' : r.ANOTACION != null ? String(r.ANOTACION) : (/(?:^|·\s*)nota: (.*)$/.exec(String(r.NOTA || '')) || [])[1] || ''; }
+function tpHizo_(x){ return x.vh || (x.rec ? tpPersona_(x.rec['HECHO POR']) || tpPersona_(x.rec.USUARIO) : ''); }
+function tpAutom_(x){ return x.hecho ? !x.rec || !!x.legadoRec || x.rec.ACCION === 'AUTO' || /AUTOM[AÁ]TICO \(flujo\)/i.test(x.rec.NOTA || '') || !tpPersona_(x.rec.USUARIO) : !!x.p.auto && !['act', 'conf'].includes(x.p.base); }
+function tpTxt_(v){ return String(v || '').replace(/\s+/g, ' ').trim(); }
+function tpCon_(P, ids, props){ const listas = P.listas.map(l=> Object.assign({}, l, { lista: l.lista.map(x=> ids.includes(x.p.id) ? Object.assign({}, x, props) : x) })); return Object.assign({}, P, { listas, lista: listas.flatMap(l=> l.lista) }); }
+function tpVista_(t, P){
+  const folio = t['FOLIO TRAMITE'];
+  TPM_ = TPM_.filter(j=> !(j.folio === folio && ((j.est === 'error' && j.listo(t, P)) || (j.est === 'cola' && !colaLeer_().some(q=> JSON.stringify(q.c).includes(folio))))));
+  return TPM_.filter(j=> j.folio === folio && j.est !== 'error' && j.est !== 'ok').reduce((Q, j)=> j.vista(Q), P);
+}
+function tpRepinta_(folio){ if(TRM_DET === folio && !(document.activeElement && document.activeElement.id === 'trmNotaTxt')){ const y = $('mMain').scrollTop; trmPintarDetalle_(); $('mMain').scrollTop = y; } }
+function tpEnviar_(j){
+  TPM_ = TPM_.filter(y=> !(y.folio === j.folio && y.est !== 'guardando' && y.ids.some(k=> j.ids.includes(k)))); j.est = 'guardando'; j.txt = ''; TPM_.push(j); tpRepinta_(j.folio);
+  const yo = (TPM_TURNO_.get(j.folio) || Promise.resolve()).then(()=> tpCorre_(j)).catch(e=> console.error('tpEnviar_', e)); TPM_TURNO_.set(j.folio, yo); return yo;
+}
+async function tpCorre_(j){
+  const dame = ()=> DATA.trm.find(x=> x['FOLIO TRAMITE'] === j.folio), hecho = ()=>{ const t = dame(); return !!t && j.listo(t, trmPasos_(t)); };
+  let err = null, res = null;
+  try{
+    const t = dame(); if(!t) throw new Error('el trámite ya no está en la lista');
+    const r = trmResumen_(t), items = j.arma(t, r, trmPasos_(t, r));
+    if(items.length){
+      const envio = trmPasosEnviar_(items); envio.catch(()=>{});
+      res = await Promise.race([envio, new Promise((_, no)=>{ let va = 0; const iv = setInterval(()=>{ if(++va >= 90){ clearInterval(iv); no(Object.assign(new Error('el servidor no respondió'), { tarda: true })); } }, 1000); const fin = ()=> clearInterval(iv); envio.then(fin, fin); })]);
+      const sp = items.find(i=> i._sinPrevios && i._sinPrevios.length); if(sp && !(res && res.enCola)) notificar(`${sp.etiqueta}: marcado con pasos previos pendientes: ${sp._sinPrevios.join(', ')}.`, 'aviso');   // 15DICV3 (#396)
+    }
+  }catch(e){ err = e; }
+  if(res && res.enCola) j.est = 'cola';
+  else {
+    if(!hecho()) try{   // antes de decir que falló se relee
+      const d = await fetch(APPS_SCRIPT_URL + '?action=getTramitesData&folios=' + encodeURIComponent(j.folio)).then(x=> x.json()), n = (d.rows || []).find(x=> x['FOLIO TRAMITE'] === j.folio);
+      if(n){ DATA.trm = DATA.trm.map(x=> x['FOLIO TRAMITE'] === j.folio ? n : x); TPM_CONF_.set(j.folio, Date.now()); }
+    }catch(e){}
+    if(hecho()){
+      j.est = 'ok'; if(TPM_BORR_.get(j.folio + '|' + j.ids[0]) === j.anot) TPM_BORR_.delete(j.folio + '|' + j.ids[0]);
+      setTimeout(()=>{ TPM_ = TPM_.filter(y=> y !== j); tpRepinta_(j.folio); }, 1500);
+    } else {
+      const dichos = res ? (res.errores || []).concat(res.avisos || []) : [];
+      j.est = 'error'; j.txt = (err ? (/failed to fetch|networkerror|load failed/i.test(err.message) ? 'sin conexión' : err.message) : dichos.join(' · ') || 'el servidor no lo guardó').replace(/\.+$/, '');
+      j.re = err ? !!err.tarda || err instanceof TypeError || err instanceof SyntaxError : !dichos.length;
+      if(TRM_DET !== j.folio) notificar(`${j.folio}: ${j.etiqueta} no se guardó: ${j.txt}.`, 'error');
+    }
+  }
+  tpRepinta_(j.folio);
+}
+function tpReintentar_(folio, id){ const j = TPM_.find(y=> y.folio === folio && y.ids[0] === id && y.est === 'error'); if(j) tpEnviar_(j); }
+// La anotación o quién lo hizo de un paso, sin quitar la marca (o la anotación de uno pendiente).
+function tpCorregir_(t, x, cambio){
+  const id = x.p.id, mal = (t2, y)=> ({ nota: cambio.nota != null && tpAnotDe_(t2, id) !== cambio.nota, hp: cambio.hp != null && !(y.hecho && tpHizo_(y) === cambio.hp) });
+  tpEnviar_({ clase: 'corrige', folio: t['FOLIO TRAMITE'], ids: [id], etiqueta: x.etiqueta, anot: cambio.nota,
+    arma: (t2, r, P)=>{ const y = P.lista.find(z=> z.p.id === id), m = y && mal(t2, y); if(!y) throw new Error('el paso ya no está en este trámite'); if(!m.nota && !m.hp) return []; if(m.hp && !y.hecho) throw new Error('el paso ya no está marcado');
+      return [Object.assign({ folioTramite: t2['FOLIO TRAMITE'], paso: id, etiqueta: x.etiqueta + (P.listas.length > 1 ? (x.tipo === 'N' ? ' (Nuevas)' : ' (Renovación)') : ''), accion: 'NOTA', fechaPaso: '', nota: m.nota ? cambio.nota : '' }, m.nota ? { corrigeNota: true } : {}, m.hp ? { corrigeHechoPor: true, hechoPor: cambio.hp } : {})]; },
+    vista: P=> tpCon_(P, [id], Object.assign({}, cambio.nota != null ? { vn: cambio.nota } : {}, cambio.hp != null ? { vh: cambio.hp } : {})),
+    listo: (t2, P)=>{ const y = P.lista.find(z=> z.p.id === id), m = y && mal(t2, y); return !!y && !m.nota && !m.hp; } });
+}
 function trmPasoAbrir_(folio, id){
   const t = DATA.trm.find(x=> x['FOLIO TRAMITE'] === folio); if(!t) return;
   if(trmEstatus_(t) === 'CANCELADO'){ notificar('El trámite está cancelado.', 'aviso'); return; }
   const r = trmResumen_(t), P = trmPasos_(t, r), x = P.lista.find(y=> y.p.id === id); if(!x) return;
-  const L = P.listas.find(l=> l.lista.includes(x)).lista;
-  const des = x.hecho;
-  if(des){
-    const no = trmPasoNoDesmarcable_(t, P, x); if(no){ notificar('No se puede desmarcar: ' + no, 'aviso'); return; }
-    TP_PEND = { folio, id, accion: 'desmarcar', faltan: [] };
-  } else {
-    // 15DICV3 (#396): ya no se bloquea por IMEI / ICCID ni por pasos previos (igual que el escritorio); solo se avisa
-    TP_PEND = { folio, id, accion: 'marcar', faltan: trmPasosFaltan_(P, x), soloAviso: true };
-  }
-  const et = { sol:'T', expent:'E' }[x.p.base];
-  const casc = des ? trmPasoCascada_(P, x).cascada : [];
-  $('tpTit').textContent = (des ? 'Desmarcar: ' : 'Marcar: ') + x.etiqueta;
-  $('tpSub').textContent = `${folio} · ${(trmCliente_(t) ? trmCliente_(t)['CLIENTE CORTO'] : t.CLIENTE) || ''}${P.listas.length > 1 ? (x.tipo === 'N' ? ' · Nuevas' : ' · Renovación') : ''}`;
+  if(TPM_.some(j=> j.folio === folio && j.est === 'guardando' && j.ids.includes(id))){ notificar(x.etiqueta + ' se está guardando.', 'aviso'); return; }
+  const des = x.hecho, auto = tpAutom_(x), puede = trmMovilSencillo_(t, x) && (!des || (x.rec && !trmPasoNoDesmarcable_(t, P, x)));
+  TP_PEND = { folio, id, accion: !puede ? 'ver' : des ? 'desmarcar' : 'marcar' };
+  const faltan = !des && puede ? trmPasosFaltan_(P, x) : [], et = { sol:'T', expent:'E' }[x.p.base], casc = des && puede ? trmPasoCascada_(P, x).cascada : [];   // 15DICV3 (#396): los pasos previos solo se avisan
+  $('tpTit').textContent = x.etiqueta;
+  $('tpSub').textContent = `${folio} · ${(trmCliente_(t) ? trmCliente_(t)['CLIENTE CORTO'] : t.CLIENTE) || ''}${P.listas.length > 1 ? (x.tipo === 'N' ? ' · Nuevas' : ' · Renovación') : ''}${des ? ' · ' + (x.na ? 'No aplica' : 'Hecho') + ' ' + fecha_(x.fecha) : ''}`;
   const av = $('tpAviso'); av.classList.remove('error');
-  av.textContent = des ? (casc.length ? `Se desmarcarán también: ${casc.map(y=> y.etiqueta).join(', ')}.\n` : '') + (x.p.est ? 'El estatus regresa al paso anterior.' : '') + (et === 'E' ? ' Las líneas en ET = E regresan a T.' : '')
-    : (TP_PEND.faltan.length ? `Faltan pasos previos: ${TP_PEND.faltan.join(', ')}. Se marca igual y queda anotado.\n` : '') + (et === 'E' ? 'Las líneas pasan a ET = E (expediente entregado) en Master.' : '');
-  { const h = !des ? trmPagoHermano_(t, P, x) : null; if(h && !h.hecho) av.textContent += `Se marca también en ${h.tipo === 'R' ? 'Renovación' : 'Nuevas'} (son las mismas facturas).`; }   // 24DICV2-MOVIL (#471 P464 A)
-  $('tpFechaWrap').style.display = des ? 'none' : '';
-  $('tpNaWrap').style.display = !des && x.p.na ? 'flex' : 'none'; $('tpNa').checked = false;
+  av.textContent = !puede ? '' : des ? (casc.length ? `Al desmarcarlo se desmarcarán también: ${casc.map(y=> y.etiqueta).join(', ')}.\n` : '') + (x.p.est ? 'Al desmarcarlo, el estatus regresa al paso anterior.' : '') + (et === 'E' ? ' Las líneas en ET = E regresan a T.' : '')
+    : (faltan.length ? `Faltan pasos previos: ${faltan.join(', ')}. Se marca igual y queda anotado.\n` : '') + (et === 'E' ? 'Las líneas pasan a ET = E (expediente entregado) en Master.' : '');
+  { const h = !des && puede ? trmPagoHermano_(t, P, x) : null; if(h && !h.hecho) av.textContent += `Se marca también en ${h.tipo === 'R' ? 'Renovación' : 'Nuevas'} (son las mismas facturas).`; }   // 24DICV2-MOVIL (#471 P464 A)
+  $('tpFechaWrap').style.display = !des && puede ? '' : 'none';
+  $('tpNaWrap').style.display = !des && puede && x.p.na ? 'flex' : 'none'; $('tpNa').checked = false;
   const hoy = new Date(), iso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   $('tpFecha').value = iso; $('tpFecha').max = iso;
-  $('tpNota').value = '';
-  const pide = des || (TP_PEND.faltan.length && !TP_PEND.soloAviso);
-  $('tpNotaLbl').textContent = des ? 'Motivo (obligatorio)' : pide ? 'Motivo para marcarlo sin los pasos previos (obligatorio)' : 'Nota (opcional)';
-  $('tpOk').textContent = des ? 'Desmarcar' : 'Marcar'; $('tpOk').disabled = false;
+  const b = TPM_BORR_.get(folio + '|' + id); $('tpNota').value = b != null ? b : tpAnotDe_(t, id);
+  $('tpHpWrap').style.display = auto || (!des && !puede) ? 'none' : ''; $('tpHp').value = (des && tpHizo_(x)) || tpPersona_(usuarioNombre_()) || 'César';
+  $('tpMotivoWrap').style.display = des && puede ? '' : 'none'; $('tpMotivo').value = '';
+  $('tpOk').style.display = puede ? '' : 'none'; $('tpOk').textContent = des ? 'Desmarcar' : 'Marcar'; $('tpOk').disabled = false;
   abrirOv_('ov-trm-paso');
 }
-$('tpOk').addEventListener('click', async ()=>{
+$('tpNota').addEventListener('input', ()=>{ if(TP_PEND) TPM_BORR_.set(TP_PEND.folio + '|' + TP_PEND.id, tpTxt_($('tpNota').value)); });
+function tpAlSalir_(cambio){
+  const pend = TP_PEND, t = pend && DATA.trm.find(x=> x['FOLIO TRAMITE'] === pend.folio), x = t && trmPasos_(t).lista.find(y=> y.p.id === pend.id); if(!x || pend.accion === 'marcar') return;   // al marcar viajan con el clic
+  if(cambio.nota != null && cambio.nota === tpAnotDe_(t, pend.id)){ TPM_BORR_.delete(pend.folio + '|' + pend.id); return; }
+  tpCorregir_(t, x, cambio);
+}
+$('tpNota').addEventListener('change', ()=> tpAlSalir_({ nota: tpTxt_($('tpNota').value) }));
+$('tpHp').addEventListener('change', ()=> tpAlSalir_({ hp: $('tpHp').value }));
+$('tpOk').addEventListener('click', ()=>{
   const pend = TP_PEND; if(!pend) return;
   const t = DATA.trm.find(x=> x['FOLIO TRAMITE'] === pend.folio); if(!t) return;
-  const r = trmResumen_(t), P = trmPasos_(t, r), x = P.lista.find(y=> y.p.id === pend.id); if(!x){ notificar('El paso ya no está en el checklist; actualiza Trámites.', 'error'); return; }
-  const des = pend.accion === 'desmarcar';
-  const nota = $('tpNota').value.replace(/\s+/g, ' ').trim();
-  if((des || (pend.faltan.length && !pend.soloAviso)) && nota.length < 5){ notificar(des ? 'Escribe el motivo para desmarcar.' : 'Escribe el motivo para marcarlo sin los pasos previos.', 'aviso'); $('tpNota').focus(); return; }
-  let items, item;
-  const hermano = trmPagoHermano_(t, P, x), nomL = y=> y.tipo === 'R' ? 'Renovación' : 'Nuevas'; let conHermano = false;   // 24DICV2-MOVIL (2026-12-24, a petición de César, #471 P464 A)
-  if(des){
+  const P = trmPasos_(t), x = P.lista.find(y=> y.p.id === pend.id); if(!x){ notificar('El paso ya no está en el checklist; actualiza Trámites.', 'error'); return; }
+  const id = pend.id, hermano = trmPagoHermano_(t, P, x), nomL = y=> y.tipo === 'R' ? 'Renovación' : 'Nuevas';   // 24DICV2-MOVIL (2026-12-24, a petición de César, #471 P464 A)
+  let j;
+  if(pend.accion === 'desmarcar'){
+    const motivo = tpTxt_($('tpMotivo').value);
+    if(motivo.length < 5){ notificar('Escribe el motivo para desmarcar.', 'aviso'); $('tpMotivo').focus(); return; }
     const { cascada, bloquea } = trmPasoCascada_(P, x);
     if(bloquea.length){ notificar('No se puede desmarcar: ' + trmPasoNoDesmarcable_(t, P, x), 'aviso'); return; }
     if(cascada.length && !confirm(`Se desmarcarán también: ${cascada.map(y=> y.etiqueta).join(', ')}. ¿Continuar?`)) return;
-    let quitar = cascada.concat([x]);
-    items = cascada.slice().reverse().map(y=> trmDesmarcarItem_(t, r, y, nota + ' · en cascada al desmarcar ' + x.etiqueta)).concat([trmDesmarcarItem_(t, r, x, nota)]);
+    const ids = [id];
     if(hermano && hermano.hecho && !hermano.na){   // #471: se marcó junto con las mismas facturas
       const ch = trmPasoCascada_(P, hermano);
       if(ch.bloquea.length) notificar(`FACTURA PAGADA de ${nomL(hermano)} se queda marcada: ${trmPasoNoDesmarcable_(t, P, hermano)}`, 'aviso');
-      else if(confirm(`FACTURA PAGADA está marcada en Nuevas y en Renovación con las mismas facturas.${ch.cascada.length ? ` En ${nomL(hermano)} se desmarcarán también: ${ch.cascada.map(y=> y.etiqueta).join(', ')}.` : ''}\n\nAceptar = la desmarco en las dos\nCancelar = solo en ${nomL(x)}`)){
-        conHermano = true; quitar = quitar.concat(ch.cascada, [hermano]);
-        items = ch.cascada.slice().reverse().map(y=> trmDesmarcarItem_(t, r, y, nota + ' · en cascada al desmarcar ' + x.etiqueta)).concat([trmDesmarcarItem_(t, r, hermano, nota)], items);
-      }
+      else if(confirm(`FACTURA PAGADA está marcada en Nuevas y en Renovación con las mismas facturas.${ch.cascada.length ? ` En ${nomL(hermano)} se desmarcarán también: ${ch.cascada.map(y=> y.etiqueta).join(', ')}.` : ''}\n\nAceptar = la desmarco en las dos\nCancelar = solo en ${nomL(x)}`)) ids.push(hermano.p.id);
     }
-    const est = trmEstatusDePasos_({ listas: P.listas.map(l=> ({ lista: l.lista.map(y=> quitar.includes(y) ? Object.assign({}, y, { hecho: false }) : y) })) });
-    if(quitar.some(y=> y.p.est) && est !== trmEstatusActual_(t)) items[items.length - 1].estatusNuevo = est;
-    item = items[items.length - 1];
+    const quita = Q=> Array.from(new Set(ids.slice().reverse().map(k=> Q.lista.find(y=> y.p.id === k && y.hecho)).filter(Boolean).flatMap(y=> trmPasoCascada_(Q, y).cascada.slice().reverse().concat([y]))));
+    j = { clase: 'quita', folio: pend.folio, ids, etiqueta: x.etiqueta,
+      arma: (t2, r, Q)=>{
+        const L = quita(Q); if(!L.length) return [];
+        ids.forEach(k=>{ const y = Q.lista.find(z=> z.p.id === k && z.hecho), no = y && trmPasoNoDesmarcable_(t2, Q, y); if(no) throw new Error(no); });
+        const items = L.map(y=> trmDesmarcarItem_(t2, r, y, ids.includes(y.p.id) ? motivo : motivo + ' · en cascada al desmarcar ' + x.etiqueta)), est = trmEstatusDePasos_(tpCon_(Q, L.map(y=> y.p.id), { hecho: false }));
+        if(L.some(y=> y.p.est) && est !== trmEstatusActual_(t2)) items[items.length - 1].estatusNuevo = est;
+        return items;
+      },
+      vista: Q=> tpCon_(Q, quita(Q).map(y=> y.p.id), { hecho: false, na: false, rec: null, fecha: '', nota: '', usuario: '' }),
+      listo: (t2, Q)=> ids.every(k=> !(Q.lista.find(y=> y.p.id === k) || {}).hecho) };
   } else {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('tpFecha').value);
     if(!m){ notificar('Elige la fecha.', 'aviso'); return; }
     const a = new Date(), p2 = n=> String(n).padStart(2, '0');
     if(new Date(+m[1], +m[2] - 1, +m[3]) > a){ notificar('La fecha no puede ser futura.', 'aviso'); return; }
-    const fechaPaso = `${m[3]}/${m[2]}/${m[1]} ${p2(a.getHours())}:${p2(a.getMinutes())}`;
-    const na = x.p.na && $('tpNa').checked;
-    item = trmPasoItem_(t, r, P, x, fechaPaso, nota, { accion: na ? 'NO APLICA' : 'MARCADO' });
-    items = [item];
-    if(!na && hermano && !hermano.hecho){   // #471: mismas facturas = se pagan juntas, en una sola llamada
-      const ls = P.listas.map(L=> Object.assign({}, L, { lista: L.lista.map(y=> y === x ? Object.assign({}, y, { hecho: true }) : y) })), P2 = Object.assign({}, P, { listas: ls, lista: ls.flatMap(L=> L.lista) });
-      items.push(trmPasoItem_(t, r, P2, P2.lista.find(y=> y.p.id === hermano.p.id), fechaPaso, nota)); conHermano = true;
-      if(items[1].estatusNuevo) item.estatusTxt = items[1].estatusNuevo;
-    }
+    const fecha = `${m[3]}/${m[2]}/${m[1]} ${p2(a.getHours())}:${p2(a.getMinutes())}`, na = !!(x.p.na && $('tpNa').checked), hp = $('tpHp').value, anot = tpTxt_($('tpNota').value);
+    const ids = [id].concat(!na && hermano && !hermano.hecho ? [hermano.p.id] : []);   // #471: mismas facturas = se pagan juntas, en una sola llamada
+    j = { clase: 'marca', folio: pend.folio, ids, etiqueta: x.etiqueta, anot,
+      arma: (t2, r, Q)=>{ const items = [];
+        ids.forEach(k=>{ const y = Q.lista.find(z=> z.p.id === k); if(!y || y.hecho) return;
+          const it = trmPasoItem_(t2, r, Q, y, fecha, '', na ? { accion: 'NO APLICA' } : undefined); it.anotacion = anot; if(anot) it.nota = [it.nota, 'nota: ' + anot].filter(Boolean).join(' · '); it.hechoPor = hp; items.push(it); Q = tpCon_(Q, [k], { hecho: true, na, fecha }); });
+        return items; },
+      vista: Q=> tpCon_(Q, ids, { hecho: true, na, fecha, usuario: usuarioNombre_(), nota: '', origen: '', vn: anot, vh: hp, rec: { ACCION: na ? 'NO APLICA' : 'MARCADO', USUARIO: usuarioNombre_(), 'HECHO POR': hp } }),
+      listo: (t2, Q)=> ids.every(k=> (Q.lista.find(y=> y.p.id === k) || {}).hecho) };
   }
-  $('tpOk').disabled = true;
-  try{
-    await trmPasosEnviar_(items);
-    cerrarOv_('ov-trm-paso'); TP_PEND = null;
-    notificar(`${pend.folio}: ${des ? 'desmarcado' : 'marcado'} "${x.etiqueta}"${conHermano ? ' en Nuevas y Renovación' : items.length > 1 ? ' y ' + (items.length - 1) + ' paso(s) de adelante' : ''}${item.estatusNuevo || item.estatusTxt ? ' → ' + (item.estatusNuevo || item.estatusTxt) : ''}.`, 'ok');
-    if(item._sinPrevios && item._sinPrevios.length) notificar(`${item.etiqueta}: marcado con pasos previos pendientes: ${item._sinPrevios.join(', ')}.`, 'aviso');   // 15DICV3 (#396)
-    trmPintarDetalle_();
-  }catch(err){
-    const av = $('tpAviso'); av.classList.add('error');
-    av.textContent = 'No se pudo guardar el paso: ' + err.message + '\nNo se perdió nada: revisa tu conexión y vuelve a intentar.';
-  }finally{ $('tpOk').disabled = false; }
+  cerrarOv_('ov-trm-paso'); TP_PEND = null;
+  tpEnviar_(j);
 });
+window.addEventListener('beforeunload', e=>{ if(TPM_.some(j=> j.est === 'guardando' || (j.est === 'error' && j.re))){ e.preventDefault(); e.returnValue = ''; } });
 $('trmInput').addEventListener('input', ()=>{ TRM_Q = $('trmInput').value; trmPintar_(); });
 sugerenciasCliente_('trmInput', 'trmSug', row=>{ clienteActivoSet_(row); TRM_Q = ''; $('trmInput').value = ''; trmPintar_(); });
 ENTRAR.tramites = ()=>{ cargar('trm'); cargar('master'); trmPintar_(); };
@@ -3812,7 +3884,7 @@ document.querySelectorAll('[data-recargar]').forEach(b=> b.addEventListener('cli
 /* 26DICV2-MOVIL (2026-12-26, a petición de César, #495): el panel se actualiza al refrescar y el servidor solo al publicar «Nueva versión». Aquí se
    compara lo que este panel necesita de cada .gs con lo publicado y se deja un aviso fijo; se quita solo al coincidir. No bloquea nada.
    NEXUS_GS_REQUERIDOS_ la escribe C:\\NEXUS_MD\\herramientas\\sellar_versiones.cjs (no capturar a mano). */
-var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-28.8","ComisionesImport.gs":"2026-12-29.2","CorreosAutomaticos.gs":"2026-12-27.4","Cotizacion.gs":"2026-12-28.8","DuplicadosClientes.gs":"2026-12-27.3","Expedientes.gs":"2026-12-28.6","RevisionAutomatica.gs":"2026-12-28.4","RevisionNocturna.gs":"2026-12-27.4","Seguridad.gs":"2026-12-28.6","Tareas.gs":"2026-12-28.8","TramitesPanel.gs":"2026-12-28.8","ValidacionComisiones.gs":"2026-12-29.2"};
+var NEXUS_GS_REQUERIDOS_ = {"ActualizarPartidas.gs":"2026-12-27.3","Adendum.gs":"2026-12-26.2","CandadoMaster.gs":"2026-12-27.3","Clientes.gs":"2026-12-27.3","Codigo.gs":"2026-12-29.3","ComisionesImport.gs":"2026-12-29.2","CorreosAutomaticos.gs":"2026-12-29.3","Cotizacion.gs":"2026-12-29.3","DuplicadosClientes.gs":"2026-12-27.3","Expedientes.gs":"2026-12-29.3","RevisionAutomatica.gs":"2026-12-29.3","RevisionNocturna.gs":"2026-12-27.4","Seguridad.gs":"2026-12-28.6","Tareas.gs":"2026-12-28.8","TramitesPanel.gs":"2026-12-29.3","ValidacionComisiones.gs":"2026-12-29.2"};
 var NEXUS_GSV_ULT_ = 0, NEXUS_GSV_TURNO_ = 0;
 function nexusVersionNum_(v){ const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1] + m[2] + m[3]) * 1000 + Number(m[4]) : 0; }
 function nexusVersionesAvisos_(requeridos, publicadas, guardadas, esAdmin){
