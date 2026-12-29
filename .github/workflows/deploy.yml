@@ -1,5 +1,7 @@
-
 name: Deploy Nexus Mobile
+
+# 2026-12-29 (a petición de César, #528): hasta 3 intentos de la copia a Neubox antes de quedar en falla (y mandar el correo);
+# index.html se sube con otro nombre y se renombra al final; se comprueba que lo publicado en Neubox es lo de este commit.
 
 on:
   push:
@@ -10,19 +12,25 @@ on:
 permissions:
   contents: read
 
+# Dos publicaciones seguidas: solo se copia la última.
+concurrency:
+  group: neubox
+  cancel-in-progress: true
+
 jobs:
   deploy:
     name: Deploy Nexus Mobile via FTPS
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install lftp
         run: |
-          sudo apt-get update
-          sudo apt-get install -y lftp
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y lftp
 
       - name: Deploy Nexus Mobile
         env:
@@ -30,22 +38,48 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          set -e
+          version=$(sed -n "s/^.*const PANEL_VERSION *= *'\([^']*\)'.*$/\1/p" index.html | head -n 1)
+          if [ -z "$version" ]; then echo "::error::index.html no trae PANEL_VERSION; no se copia."; exit 1; fi
+          log="$RUNNER_TEMP/lftp.log"
+          copia="$RUNNER_TEMP/neubox.html"
+          motivo=""
 
-          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "ftp://$FTP_SERVER:21" <<'LFTP'
+          copiar() {
+            rm -f "$copia"
+            timeout -k 5 90 lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "ftp://$FTP_SERVER:21" > "$log" 2>&1 <<LFTP
+          set cmd:fail-exit true
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate true
           set net:max-retries 2
-          set net:timeout 30
-
-          mirror -R \
-            --verbose \
-            --no-perms \
-            --parallel=2 \
-            --exclude-glob .git/ \
-            --exclude-glob .github/ \
-            ./ /
-
+          set net:timeout 20
+          set net:reconnect-interval-base 5
+          mirror -R --verbose --no-perms --parallel=2 --exclude-glob .git/ --exclude-glob .github/ --exclude-glob index.html ./ /
+          put index.html -o /index.nuevo.html
+          mv /index.nuevo.html /index.html || put index.html -o /index.html
+          get /index.html -o "$copia"
           bye
           LFTP
+          }
+
+          for intento in 1 2 3; do
+            echo "Intento $intento de 3 (versión $version)"
+            r=0; copiar || r=$?
+            cat "$log"
+            if [ "$r" -eq 0 ] && cmp -s index.html "$copia"; then
+              echo "Neubox tiene la versión $version."
+              exit 0
+            fi
+            # Contraseña o usuario incorrectos: no se reintenta, para que Neubox no bloquee la cuenta.
+            if grep -qiE 'login (failed|incorrect|authentication failed)' "$log"; then
+              echo "::error::Neubox no aceptó el usuario o la contraseña; no se reintenta."
+              exit 1
+            fi
+            if [ "$r" -eq 124 ] || [ "$r" -eq 137 ]; then motivo="tardó más de 90 segundos"
+            elif [ "$r" -eq 0 ]; then motivo="lo que quedó en Neubox no es la versión $version"
+            else motivo="lftp terminó con código $r"; fi
+            echo "El intento $intento falló: $motivo."
+            if [ "$intento" -eq 1 ]; then sleep 60; elif [ "$intento" -eq 2 ]; then sleep 180; fi
+          done
+          echo "::error::No se pudo copiar la versión $version a Neubox en 3 intentos ($motivo)."
+          exit 1
